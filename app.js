@@ -1,5 +1,5 @@
 /* Rabbit Deck prototype — local only, data in localStorage */
-const KEY = "rabbitDeckPrototype.v1";
+const KEY = "rabbitDeck.user.v1"; // user deck starts empty; old sample data stays under rabbitDeckPrototype.v1
 const TODAY = new Date();
 
 // ---------- sample data ----------
@@ -36,8 +36,7 @@ function sampleState() {
 let state = load();
 function load() {
   try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.rabbits) return s; } catch (e) {}
-  const s = sampleState(); try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {}
-  return s;
+  return { rabbits: [], litters: [], sales: [], listings: [], version: 2 };
 }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { toast("Could not save (storage full?)"); } }
 const byId = (id) => state.rabbits.find(r => r.id === id);
@@ -388,7 +387,7 @@ function renderDeck() {
     <button class="btn alt block" data-go="share">👀 Show my deck (share preview)</button>`;
 }
 const COLOR_LIST = ["Fawn", "Sandy", "Black", "Blue", "Chocolate", "Lilac", "White", "REW (Albino white)", "Orange", "Cream", "Steel", "Chinchilla", "Himalayan", "Other"];
-function colorOptions(sel) { const list = COLOR_LIST.slice(); if (sel && !list.includes(sel)) list.unshift(sel); return list.map(c => `<option ${c === sel ? "selected" : ""}>${esc(c)}</option>`).join(""); }
+function colorOptions(sel) { const list = COLOR_LIST.slice(); if (!sel) list.unshift(""); if (sel && !list.includes(sel)) list.unshift(sel); return list.map(c => `<option ${c === sel ? "selected" : ""}>${esc(c)}</option>`).join(""); }
 function renderCard() {
   const r = byId(route.id); if (!r) { go("deck"); return; }
   const flipped = route.extra === "back";
@@ -426,7 +425,7 @@ function readGenes(prefix = "g") {
 }
 function renderForm() {
   const editing = route.view === "edit" ? byId(route.id) : null;
-  const r = editing || { name: "", breed: "Flemish Giant", color: "Fawn", sex: "Buck", birth: "", weight: "", ear: "", health: "", sire: null, dam: null, genes: null };
+  const r = editing || { name: "", breed: "", color: "", sex: "Buck", birth: "", weight: "", ear: "", health: "", sire: null, dam: null, genes: null };
   formPhoto = r.photo || null;
   view().innerHTML = `<h2>${editing ? "Edit " + esc(r.name) : "Add a Rabbit"}</h2>
     <div class="sub">${editing ? "" : "Fill in what you know. Genes can be left as ? if unknown."}</div>
@@ -467,7 +466,7 @@ function renderForm() {
     const data = { name, breed: document.getElementById("fBreed").value.trim(), color: document.getElementById("fColor").value, sex: document.getElementById("fSex").value,
       birth: document.getElementById("fBirth").value, weight: parseFloat(document.getElementById("fWeight").value) || null, ear: document.getElementById("fEar").value.trim(),
       health: document.getElementById("fHealth").value.trim(), sire: document.getElementById("fSire").value || null, dam: document.getElementById("fDam").value || null, genes, photo: formPhoto };
-    if (data.sire === (editing && editing.id) || data.dam === (editing && editing.id)) { toast("A rabbit can't be its own parent"); return; }
+    if (editing && (data.sire === editing.id || data.dam === editing.id)) { toast("A rabbit can't be its own parent"); return; }
     if (editing) { Object.assign(editing, data); editing.genesSource = "entered"; if (editing.colorStatus === "predicted") editing.colorStatus = "confirmed"; save(); toast("Saved"); go("card", editing.id); }
     else { const nr = Object.assign({ id: uid("r"), sample: false, status: "active", colorStatus: "confirmed", genesSource: "entered" }, data); state.rabbits.push(nr); save(); toast("Card created"); go("card", nr.id); }
   };

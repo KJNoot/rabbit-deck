@@ -366,7 +366,7 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeSheet
 
 // ---------- pairing chart view ----------
 function renderChart() {
-  view().innerHTML = '<button class="back-link" data-go="more">‹ Back</button><h2>Color pairing chart</h2>' +
+  view().innerHTML = '<h2>Color pairing chart</h2>' +
     '<div class="sub">How the color genes pass from parents to babies, plus what a 3-generation pedigree needs.</div>' +
     '<div class="row"><button class="btn alt small" data-go="colorpath">🧭 Color path</button><button class="btn alt small" data-go="breed">💞 Breeding predictor</button></div>' +
     '<img class="b9chart" src="assets/pairing-chart.png?v=arba1" alt="Rabbit color pairing chart and 3-generation pedigree guide">';

@@ -1,0 +1,26 @@
+/* cover screen + sell */
+.tabbar{display:none!important}
+.samplebanner{display:none}
+main{padding-bottom:24px}
+.homelink{margin-right:10px}
+.cover{max-width:440px;margin:0 auto}
+.covercard{position:relative;border-radius:16px;overflow:hidden;box-shadow:0 8px 26px rgba(0,0,0,.6),0 0 18px rgba(170,80,255,.35)}
+.covercard img{width:100%;display:block}
+.covertag{position:absolute;right:8px;bottom:8px;font:700 11px system-ui,sans-serif;color:#fbe6b8;background:rgba(20,6,30,.8);border:1px solid #e3ab3e;border-radius:99px;padding:3px 9px}
+.covericons{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.cicon{display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px 8px;border-radius:16px;border:2px solid #e3ab3e;background:linear-gradient(180deg,#3b1466,#1d0a33);color:#fbe6b8;box-shadow:inset 0 0 0 2px #2a1604,0 3px 10px rgba(0,0,0,.5);cursor:pointer}
+.cicon .ci{font-size:34px;line-height:1.1}
+.cicon b{font-size:16px;color:#ffe7a8}
+.cicon small{font-size:11px;color:#cdb9e0}
+.cicon:active{transform:scale(.98)}
+.coverfoot{text-align:center;font-size:12px;color:#cdb9e0;margin-top:12px}
+.sellpick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.sellcard{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px;border-radius:12px;border:2px solid #6a4a1a;background:#24103a;color:#f6ecd2;cursor:pointer}
+.sellcard.on{border-color:#ffd35a;box-shadow:0 0 10px rgba(255,200,80,.6)}
+.sellcard img{width:100%;aspect-ratio:1/1.1;object-fit:cover;border-radius:8px}
+.sellcard span{font-weight:700;font-size:13px}
+.sellcard small{font-size:10px;color:#cdb9e0}
+.sellmini{max-width:180px;margin:0 auto 10px;pointer-events:none}
+.listing .lhead{display:flex;justify-content:space-between;align-items:center}
+.pill.sold{background:#2e6b2e;color:#fff}
+.ltext{white-space:pre-wrap;font:13px system-ui,sans-serif;margin:6px 0}

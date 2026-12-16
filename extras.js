@@ -6,7 +6,7 @@ const BUNDLED_PHOTOS = { "assets/white-law.jpg": "data:image/jpeg;base64,/9j/4AA
 (function ensurePedigreeSample() {
   const fresh = sampleState();
   let changed = false;
-  ["birch", "aspen"].forEach(id => { if (!byId(id)) { const r = fresh.rabbits.find(x => x.id === id); if (r) { state.rabbits.push(r); changed = true; } } });
+  // disabled: the user deck starts empty (cover update)
   if (changed) save();
 })();
 

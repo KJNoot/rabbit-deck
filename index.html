@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rabbit Deck — breeding &amp; card prototype</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="crown">♛</span> Rabbit Deck <small>prototype</small></div>
+  <div class="searchwrap">
+    <input id="search" type="search" placeholder="Search by name or color…" autocomplete="off">
+  </div>
+</header>
+<div class="samplebanner">SAMPLE DATA — all rabbits, genes, and prices here are made-up examples for testing.</div>
+<main id="view"></main>
+<nav class="tabbar" id="tabbar">
+  <button data-go="deck"><span>🃏</span>Deck</button>
+  <button data-go="add"><span>➕</span>Add</button>
+  <button data-go="breed"><span>💞</span>Breed</button>
+  <button data-go="litters"><span>🐇</span>Litters</button>
+  <button data-go="tree"><span>🌳</span>Tree</button>
+  <button data-go="more"><span>☰</span>More</button>
+</nav>
+<div id="modal" class="modal hidden"></div>
+<div id="toast" class="toast hidden"></div>
+<script src="genetics.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

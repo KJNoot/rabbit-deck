@@ -173,3 +173,128 @@ textarea.t{min-height:64px}
 table.sales{width:100%;border-collapse:collapse;font-size:13px}
 table.sales th,table.sales td{border-bottom:1px solid #5a3a80;padding:6px 4px;text-align:left}
 table.sales th{color:var(--gold2)}
+
+/* ===== restyle-v2: ornate collectible card fronts ===== */
+.face.front.restyle-v2{
+  --c1:#4b1d78;--c2:#1d0933;--c3:#3a1258;--glow:rgba(190,110,255,.45);--accent:#b45cff;--cdot:#f1efe8;
+  padding:15px 13px 11px;border:0;border-radius:18px;isolation:isolate;
+  background:
+    radial-gradient(90% 55% at 50% 8%, var(--glow) 0%, transparent 60%),
+    radial-gradient(70% 45% at 0% 100%, var(--glow) 0%, transparent 65%),
+    radial-gradient(70% 45% at 100% 95%, rgba(255,196,80,.22) 0%, transparent 65%),
+    repeating-conic-gradient(from 0deg at 50% 38%, rgba(255,226,150,.07) 0deg 6deg, transparent 6deg 15deg),
+    linear-gradient(165deg, var(--c1) 0%, var(--c2) 55%, var(--c3) 100%);
+  box-shadow:
+    inset 0 0 0 2px #3b2205,
+    inset 0 0 0 4px #f9e29a,
+    inset 0 0 0 6px #b8801f,
+    inset 0 0 0 8px #6a3d0a,
+    inset 0 0 0 10px #1c0730,
+    inset 0 0 0 11px var(--accent),
+    inset 0 0 0 12px #120420,
+    inset 0 0 0 13px rgba(247,220,138,.8),
+    0 0 0 1px #2a1603, 0 8px 22px rgba(0,0,0,.65), 0 0 18px rgba(180,92,255,.25);
+}
+.face.front.restyle-v2:before{inset:13px;border:1px solid rgba(247,220,138,.35);border-radius:8px;z-index:1}
+.face.front.restyle-v2 .rays{position:absolute;inset:0;pointer-events:none;z-index:0;
+  background:repeating-linear-gradient(115deg, transparent 0 14px, rgba(255,255,255,.025) 14px 16px)}
+/* coat themes (gradient background varies by color) */
+.coat-fawn{--c1:#8a4a12;--c2:#3a1606;--c3:#6b2f0c;--glow:rgba(255,184,70,.5);--accent:#ffb347;--cdot:#e0ad4a}
+.coat-sandy{--c1:#7a5520;--c2:#2e1c08;--c3:#5c3d14;--glow:rgba(230,180,100,.45);--accent:#d9a862;--cdot:#b8905c}
+.coat-black{--c1:#2c2340;--c2:#07050d;--c3:#1a1428;--glow:rgba(150,120,220,.38);--accent:#9b7be0;--cdot:#2b2b30}
+.coat-blue{--c1:#26427e;--c2:#0a1230;--c3:#1b2f5c;--glow:rgba(120,170,255,.45);--accent:#7fb0ff;--cdot:#8d9ab0}
+.coat-white{--c1:#4d2380;--c2:#1a0733;--c3:#3b1566;--glow:rgba(255,200,120,.42);--accent:#c77dff;--cdot:#f4f2ec}
+.coat-chocolate{--c1:#5a3320;--c2:#1e0e08;--c3:#43241a;--glow:rgba(220,150,90,.4);--accent:#c98a55;--cdot:#6a4630}
+.coat-lilac{--c1:#5e3f78;--c2:#22132e;--c3:#4a2f60;--glow:rgba(220,180,240,.45);--accent:#d3a8ea;--cdot:#bfaec2}
+.coat-orange{--c1:#8a3a10;--c2:#331206;--c3:#6a2a0c;--glow:rgba(255,150,60,.5);--accent:#ff9a3c;--cdot:#e8923a}
+.coat-cream{--c1:#6e5a2a;--c2:#261d0c;--c3:#54431c;--glow:rgba(255,230,170,.45);--accent:#ecd49a;--cdot:#efdcb0}
+.coat-chinchilla{--c1:#4a4a58;--c2:#16161c;--c3:#34343e;--glow:rgba(220,220,235,.35);--accent:#c8c8d6;--cdot:#cfcfd6}
+.coat-himalayan{--c1:#3e3a5a;--c2:#12101e;--c3:#2c2844;--glow:rgba(180,170,230,.4);--accent:#b0a8e0;--cdot:#e8e4dc}
+/* rarity changes the frame metal */
+.face.front.restyle-v2.rar-rare{box-shadow:
+    inset 0 0 0 2px #3b2205, inset 0 0 0 4px #fff0b0, inset 0 0 0 6px #d49a28, inset 0 0 0 8px #6a3d0a,
+    inset 0 0 0 10px #1c0730, inset 0 0 0 11px var(--accent), inset 0 0 0 12px #120420, inset 0 0 0 13px rgba(255,236,170,.95),
+    0 0 0 1px #2a1603, 0 8px 22px rgba(0,0,0,.65), 0 0 22px rgba(255,200,80,.45)}
+.face.front.restyle-v2.rar-common{filter:saturate(.92)}
+/* ornaments */
+.face.front .orn{position:absolute;width:46px;height:46px;z-index:1;pointer-events:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.6))}
+.face.front .orn svg{width:100%;height:100%;display:block}
+.face.front .orn.tl{top:1px;left:1px}
+.face.front .orn.tr{top:1px;right:1px;transform:scaleX(-1)}
+.face.front .orn.bl{bottom:1px;left:1px;transform:scaleY(-1)}
+.face.front .orn.br{bottom:1px;right:1px;transform:scale(-1)}
+.face.front .gem{position:absolute;z-index:4;width:9px;height:9px;transform:rotate(45deg);background:linear-gradient(135deg,#f3d9ff,#9a3fe0 60%,#4a1478);border:1px solid #f7dc8a;box-shadow:0 0 4px rgba(180,92,255,.8);pointer-events:none}
+.face.front .gem.gt{top:1px;left:calc(50% - 4px)}
+.face.front .gem.gb{bottom:1px;left:calc(50% - 4px)}
+.face.front .gem.gl{left:1px;top:calc(50% - 4px)}
+.face.front .gem.gr{right:1px;top:calc(50% - 4px)}
+/* top row */
+.face.front.restyle-v2 .cardtop{padding:1px 2px 0;align-items:flex-start}
+.face.front.restyle-v2 .rarity{position:relative;font-family:Georgia,serif;min-width:62px;padding:11px 6px 5px;border-radius:4px 4px 10px 10px;
+  color:#f9e29a;background:linear-gradient(180deg,#1a0a08,#2a0f2e 60%,#120608);border:2px solid #e6b84a;
+  box-shadow:inset 0 0 0 1px #6a3d0a, 0 2px 5px rgba(0,0,0,.6);clip-path:polygon(0 0,100% 0,100% 82%,50% 100%,0 82%)}
+.face.front.restyle-v2 .rarity .rcrown{position:absolute;top:-1px;left:0;right:0;font-size:11px;color:#ffd86b;line-height:1}
+.face.front.restyle-v2 .rarity b{display:block;font-size:11px;letter-spacing:.8px;text-shadow:0 1px 0 #000}
+.face.front.restyle-v2 .rarity .rword{display:block;font-size:7px;letter-spacing:1.2px;color:#e8c98a}
+.face.front.restyle-v2 .rarity .stars{display:block;font-size:8px;margin-top:1px;color:#ffd34d;text-shadow:0 0 3px rgba(255,200,60,.8)}
+.face.front.restyle-v2 .topright{display:flex;flex-direction:column;align-items:flex-end;gap:4px;max-width:62%}
+.face.front.restyle-v2 .breedtag{font-family:Georgia,serif;font-size:9px;letter-spacing:.8px;color:#f9e29a;text-transform:uppercase;text-align:center;
+  padding:4px 12px;border:2px solid #e6b84a;background:linear-gradient(180deg,#1a0a08,#24102a);max-width:100%;
+  clip-path:polygon(7% 0,93% 0,100% 50%,93% 100%,7% 100%,0 50%);box-shadow:0 2px 4px rgba(0,0,0,.5)}
+.face.front.restyle-v2 .typeorb{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin-right:4px;
+  background:radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--cdot) 70%, #fff) 0%, var(--cdot) 45%, color-mix(in srgb, var(--cdot) 50%, #000) 100%);
+  border:2px solid #f7dc8a;box-shadow:0 0 0 1px #6a3d0a, 0 2px 5px rgba(0,0,0,.6), 0 0 8px var(--glow)}
+.face.front.restyle-v2 .ticon{width:18px;height:18px;display:block;filter:drop-shadow(0 1px 1px rgba(0,0,0,.5))}
+/* photo */
+.face.front.restyle-v2 .photo{margin:6px 2px 0;border:3px solid #d9a637;border-radius:8px;
+  box-shadow:0 0 0 1px #5a3406, inset 0 0 0 1px #fff0b0, 0 3px 10px rgba(0,0,0,.6), 0 0 14px var(--glow)}
+.face.front.restyle-v2 .photo:after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 22px rgba(0,0,0,.35)}
+.face.front.restyle-v2 .sampletag{background:linear-gradient(180deg,#8a4a00,#5a2e00);border:1px solid #ffd98a}
+.face.front.restyle-v2 .sexbadge{background:rgba(20,6,8,.75);border-color:#f7dc8a}
+/* banner name plate */
+.face.front.restyle-v2 .nameplate{position:relative;margin:12px 8px 0;padding:5px 6px 5px;border:2px solid #e6b84a;border-radius:6px;
+  background:linear-gradient(180deg,#2a1012,#120608 60%,#1e0a1a);box-shadow:inset 0 0 0 1px #6a3d0a, 0 3px 8px rgba(0,0,0,.6), 0 0 10px rgba(230,184,74,.25)}
+.face.front.restyle-v2 .nameplate .npcrown{position:absolute;top:-15px;left:50%;transform:translateX(-50%);font-size:16px;color:#ffd86b;text-shadow:0 1px 0 #5a3406,0 0 6px rgba(255,200,60,.8);line-height:1;z-index:3}
+.face.front.restyle-v2 .nameplate .tail{position:absolute;top:50%;width:16px;height:22px;margin-top:-11px;background:linear-gradient(180deg,#c9922e,#8a5a12);border:1px solid #f7dc8a;z-index:-1}
+.face.front.restyle-v2 .nameplate .tail.l{left:-13px;clip-path:polygon(0 0,100% 15%,100% 85%,0 100%,25% 50%)}
+.face.front.restyle-v2 .nameplate .tail.r{right:-13px;clip-path:polygon(100% 0,0 15%,0 85%,100% 100%,75% 50%)}
+.face.front.restyle-v2 .nameplate .nm{font-family:Georgia,"Times New Roman",serif;font-weight:bold;font-size:22px;letter-spacing:1px;text-transform:uppercase;
+  color:#f6d98a;-webkit-text-fill-color:#f6d98a;text-shadow:0 1px 0 #000,0 0 8px rgba(255,200,80,.45)}
+.face.front.restyle-v2 .nameplate .sub2{font-size:9px;color:#e8c98a}
+.face.front.restyle-v2 .nameplate .cname{font-weight:bold;color:#fff1c0;font-size:10px;letter-spacing:.8px;text-transform:uppercase}
+/* info strip: parents + age/weight */
+.face.front.restyle-v2 .frontinfo{margin:5px 2px 0;display:grid;grid-template-columns:1.25fr 1fr;gap:4px;position:relative;z-index:2}
+.face.front.restyle-v2 .fi{border:1px solid rgba(230,184,74,.85);border-radius:6px;background:rgba(10,3,6,.55);padding:3px 5px;display:flex;flex-direction:column;gap:1px;min-width:0}
+.face.front.restyle-v2 .fi span{display:flex;gap:4px;font-size:10px;color:#f6ecd2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.25}
+.face.front.restyle-v2 .fi i{font-style:normal;color:#e8c98a;text-transform:uppercase;font-size:8px;letter-spacing:.5px;align-self:center;flex:none;min-width:30px}
+.face.front.restyle-v2 .fi.stats{flex-direction:row;flex-wrap:wrap;align-content:center;justify-content:space-around}
+.face.front.restyle-v2 .fi.stats span{flex-direction:column;gap:0;align-items:center;text-align:center}
+.face.front.restyle-v2 .fi.stats i{min-width:0}
+
+/* mini cards in deck */
+.mini .face.front.restyle-v2{padding:10px 8px 7px;border-radius:14px}
+.mini .face.front.restyle-v2:before{inset:9px}
+.mini .face.front .orn{width:32px;height:32px}
+.mini .face.front .gem{width:7px;height:7px}
+.mini .face.front.restyle-v2 .rarity{min-width:46px;padding:9px 4px 4px}
+.mini .face.front.restyle-v2 .rarity b{font-size:8px}
+.mini .face.front.restyle-v2 .rarity .rword{font-size:6px}
+.mini .face.front.restyle-v2 .rarity .stars{font-size:6px}
+.mini .face.front.restyle-v2 .rarity .rcrown{font-size:9px}
+.mini .face.front.restyle-v2 .breedtag{font-size:7px;padding:3px 8px}
+.mini .face.front.restyle-v2 .typeorb{width:21px;height:21px;margin-right:2px}
+.mini .face.front.restyle-v2 .ticon{width:13px;height:13px}
+.mini .face.front.restyle-v2 .photo{margin-top:4px;border-width:2px}
+.mini .face.front.restyle-v2 .nameplate{margin:10px 6px 0;padding:3px 4px}
+.mini .face.front.restyle-v2 .nameplate .nm{font-size:14px}
+.mini .face.front.restyle-v2 .nameplate .sub2{font-size:7px}
+.mini .face.front.restyle-v2 .nameplate .cname{font-size:8px}
+.mini .face.front.restyle-v2 .nameplate .npcrown{font-size:12px;top:-11px}
+.mini .face.front.restyle-v2 .nameplate .tail{width:10px;height:16px;margin-top:-8px}
+.mini .face.front.restyle-v2 .nameplate .tail.l{left:-8px}
+.mini .face.front.restyle-v2 .nameplate .tail.r{right:-8px}
+.mini .face.front.restyle-v2 .frontinfo{gap:3px;margin-top:3px}
+.mini .face.front.restyle-v2 .fi{padding:2px 3px}
+.mini .face.front.restyle-v2 .fi span{font-size:8px}
+.mini .face.front.restyle-v2 .fi i{font-size:6px;min-width:22px}
+.mini .face.front.restyle-v2 .fi .ear{display:none}

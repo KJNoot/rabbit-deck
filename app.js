@@ -94,34 +94,129 @@ function generationOf(r, seen = new Set()) {
 
 function placeholderArt(r) {
   const c = String(r.color || "").toLowerCase();
-  let fur = "#b9b0a0";
-  if (c.includes("fawn")) fur = "#d9a441"; else if (c.includes("sandy") || c.includes("chestnut") || c.includes("agouti")) fur = "#b08a55"; else if (c.includes("black")) fur = "#2b2b30";
-  else if (c.includes("blue")) fur = "#7d8aa0"; else if (c.includes("white")) fur = "#f1efe8"; else if (c.includes("chocolate")) fur = "#5a3a24";
-  else if (c.includes("lilac")) fur = "#b6a3b8"; else if (c.includes("orange")) fur = "#e08a2a";
-  const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 400'><defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#6b3aa0'/><stop offset='1' stop-color='#2a1240'/></linearGradient></defs><rect width='300' height='400' fill='url(#g)'/><ellipse cx='118' cy='110' rx='24' ry='80' fill='${fur}' transform='rotate(-12 118 110)'/><ellipse cx='182' cy='110' rx='24' ry='80' fill='${fur}' transform='rotate(12 182 110)'/><ellipse cx='118' cy='115' rx='11' ry='58' fill='#e9a6a6' opacity='.7' transform='rotate(-12 118 115)'/><ellipse cx='182' cy='115' rx='11' ry='58' fill='#e9a6a6' opacity='.7' transform='rotate(12 182 115)'/><ellipse cx='150' cy='300' rx='95' ry='80' fill='${fur}'/><circle cx='150' cy='205' r='62' fill='${fur}'/><circle cx='128' cy='198' r='7' fill='#3a1d1d'/><circle cx='172' cy='198' r='7' fill='#3a1d1d'/><ellipse cx='150' cy='222' rx='8' ry='5' fill='#d98a8a'/><text x='150' y='392' font-size='16' fill='#f7dc8a' text-anchor='middle' font-family='sans-serif'>sample art · no photo</text></svg>`;
+  let fur = "#b9b0a0", fur2 = "#8f8678", eye = "#3a1d1d";
+  if (c.includes("fawn")) { fur = "#e0ad4a"; fur2 = "#b07f26"; } else if (c.includes("sandy") || c.includes("chestnut") || c.includes("agouti")) { fur = "#b8905c"; fur2 = "#8a6738"; }
+  else if (c.includes("black")) { fur = "#3a3a42"; fur2 = "#1c1c22"; eye = "#8a4a2a"; } else if (c.includes("blue")) { fur = "#8d9ab0"; fur2 = "#66738a"; }
+  else if (c.includes("white") || c.includes("rew") || c.includes("albino")) { fur = "#f4f2ec"; fur2 = "#cfcabe"; eye = c.includes("rew") || c.includes("albino") ? "#b8324a" : "#4a6aa8"; }
+  else if (c.includes("chocolate")) { fur = "#6a4630"; fur2 = "#45291a"; } else if (c.includes("lilac")) { fur = "#bfaec2"; fur2 = "#94829a"; }
+  else if (c.includes("orange")) { fur = "#e8923a"; fur2 = "#b5651f"; } else if (c.includes("cream")) { fur = "#efdcb0"; fur2 = "#c9b184"; }
+  const theme = coatThemeOf(r);
+  const sky = { fawn: ["#7a3fb0", "#f0a24a"], sandy: ["#6a3a8a", "#d9a060"], black: ["#2a1a55", "#5a3a90"], blue: ["#2f4a8a", "#8fb4e0"], white: ["#5a2a8a", "#f2b35a"], chocolate: ["#4a2a5a", "#b07a4a"], lilac: ["#5a3a8a", "#d8b0e0"], orange: ["#6a2f7a", "#f0a050"] }[theme] || ["#5b2f8f", "#a070d0"];
+  const kit = /day|mo/.test(ageStr(r.birth)) && !/yr/.test(ageStr(r.birth)) && r.birth && (TODAY - new Date(r.birth + "T00:00:00")) < 120 * 86400000;
+  const svg = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 400'>"
+    + "<defs>"
+    + "<linearGradient id='sky' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='" + sky[0] + "'/><stop offset='.62' stop-color='" + sky[1] + "'/><stop offset='1' stop-color='#3a2010'/></linearGradient>"
+    + "<radialGradient id='sun' cx='.5' cy='.5' r='.5'><stop offset='0' stop-color='#fff6d0' stop-opacity='.95'/><stop offset='.35' stop-color='#ffd27a' stop-opacity='.6'/><stop offset='1' stop-color='#ffb347' stop-opacity='0'/></radialGradient>"
+    + "<radialGradient id='fur' cx='.38' cy='.3' r='.8'><stop offset='0' stop-color='" + fur + "'/><stop offset='1' stop-color='" + fur2 + "'/></radialGradient>"
+    + "<linearGradient id='grass' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#5a7a2a'/><stop offset='1' stop-color='#24380f'/></linearGradient>"
+    + "<filter id='glow'><feGaussianBlur stdDeviation='3'/></filter>"
+    + "</defs>"
+    + "<rect width='300' height='400' fill='url(#sky)'/>"
+    + "<g stroke='#ffe7a8' stroke-opacity='.22' stroke-width='7'>" + [0,30,60,90,120,150,180].map(a => "<path d='M232 150L" + (232 + 400 * Math.cos(a * Math.PI / 180 - 2.6)).toFixed(0) + " " + (150 + 400 * Math.sin(a * Math.PI / 180 - 2.6)).toFixed(0) + "'/>").join("") + "</g>"
+    + "<circle cx='232' cy='150' r='95' fill='url(#sun)'/>"
+    + "<circle cx='232' cy='150' r='26' fill='#fff3c8' opacity='.9'/>"
+    + "<path d='M0 300 Q60 270 130 292 T300 280 V400 H0z' fill='#3d5a22' opacity='.85'/>"
+    + "<path d='M0 330 Q80 305 160 328 T300 318 V400 H0z' fill='url(#grass)'/>"
+    + "<g fill='#1d2a0c' opacity='.7'><ellipse cx='30' cy='120' rx='40' ry='70'/><ellipse cx='10' cy='200' rx='26' ry='60'/></g>"
+    + "<g fill='#2a3d12' opacity='.55'><ellipse cx='285' cy='250' rx='30' ry='55'/></g>"
+    // rim light
+    + "<g filter='url(#glow)' opacity='.85' fill='#ffd98a'>"
+    + "<ellipse cx='116' cy='104' rx='27' ry='84' transform='rotate(-14 116 104)'/><ellipse cx='186' cy='104' rx='27' ry='84' transform='rotate(14 186 104)'/>"
+    + "<ellipse cx='150' cy='305' rx='100' ry='82'/><circle cx='150' cy='206' r='66'/></g>"
+    // ears
+    + "<ellipse cx='116' cy='106' rx='23' ry='80' fill='url(#fur)' transform='rotate(-14 116 106)'/><ellipse cx='186' cy='106' rx='23' ry='80' fill='url(#fur)' transform='rotate(14 186 106)'/>"
+    + "<ellipse cx='117' cy='112' rx='11' ry='60' fill='#f0a9a9' opacity='.8' transform='rotate(-14 117 112)'/><ellipse cx='185' cy='112' rx='11' ry='60' fill='#f0a9a9' opacity='.8' transform='rotate(14 185 112)'/>"
+    // body + haunch
+    + "<ellipse cx='150' cy='306' rx='94' ry='78' fill='url(#fur)'/>"
+    + "<ellipse cx='92' cy='318' rx='34' ry='44' fill='" + fur2 + "' opacity='.45'/>"
+    + "<ellipse cx='160' cy='330' rx='48' ry='40' fill='#fff' opacity='.18'/>"
+    + "<ellipse cx='226' cy='340' rx='20' ry='14' fill='" + fur + "'/>"
+    // head
+    + "<circle cx='150' cy='206' r='61' fill='url(#fur)'/>"
+    + "<ellipse cx='150' cy='232' rx='30' ry='20' fill='#fff' opacity='.22'/>"
+    + "<ellipse cx='124' cy='196' rx='11' ry='12' fill='" + eye + "'/><ellipse cx='176' cy='196' rx='11' ry='12' fill='" + eye + "'/>"
+    + "<circle cx='127' cy='192' r='3.6' fill='#fff'/><circle cx='179' cy='192' r='3.6' fill='#fff'/>"
+    + "<ellipse cx='150' cy='222' rx='9' ry='6' fill='#e08c95'/>"
+    + "<path d='M150 228v6M150 234q-7 6-12 1M150 234q7 6 12 1' stroke='" + fur2 + "' stroke-width='2' fill='none' stroke-linecap='round'/>"
+    + "<g stroke='#fff' stroke-opacity='.75' stroke-width='1.4'><path d='M128 224L86 216M128 229L84 232M172 224L214 216M172 229L216 232'/></g>"
+    + (kit ? "<text x='150' y='30' font-size='15' fill='#fff6d8' text-anchor='middle' font-family='Georgia,serif' opacity='.9'>baby rabbit</text>" : "")
+    + "<rect x='78' y='378' width='144' height='18' rx='9' fill='#1a0a08' opacity='.7'/>"
+    + "<text x='150' y='391' font-size='12' fill='#f7dc8a' text-anchor='middle' font-family='sans-serif'>sample art · no photo</text>"
+    + "</svg>";
   return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
 }
 function photoSrc(r) { return r.photo || placeholderArt(r); }
+
+
+// ---------- card front styling helpers (restyle v2) ----------
+function coatThemeOf(r) {
+  const c = String(r.color || "").toLowerCase();
+  if (c.includes("fawn")) return "fawn";
+  if (c.includes("sandy") || c.includes("chestnut") || c.includes("agouti")) return "sandy";
+  if (c.includes("black")) return "black";
+  if (c.includes("blue") || c.includes("steel")) return "blue";
+  if (c.includes("chocolate")) return "chocolate";
+  if (c.includes("lilac")) return "lilac";
+  if (c.includes("white") || c.includes("rew") || c.includes("albino")) return "white";
+  if (c.includes("orange") || c.includes("red")) return "orange";
+  if (c.includes("cream")) return "cream";
+  if (c.includes("chinchilla")) return "chinchilla";
+  if (c.includes("himalayan")) return "himalayan";
+  return "default";
+}
+const TYPE_ICONS = {
+  fawn: '<circle cx="12" cy="12" r="4.2" fill="#fff3c4"/><g stroke="#fff3c4" stroke-width="1.8" stroke-linecap="round"><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8"/></g>',
+  orange: '<circle cx="12" cy="12" r="4.2" fill="#fff3c4"/><g stroke="#fff3c4" stroke-width="1.8" stroke-linecap="round"><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8"/></g>',
+  sandy: '<g stroke="#fff1c9" stroke-width="1.6" stroke-linecap="round" fill="none"><path d="M12 21V6"/><path d="M12 8c-3 0-4.5-1.8-4.5-4 2.6 0 4.5 1.6 4.5 4zM12 8c3 0 4.5-1.8 4.5-4-2.6 0-4.5 1.6-4.5 4z"/><path d="M12 13c-3 0-4.5-1.8-4.5-4 2.6 0 4.5 1.6 4.5 4zM12 13c3 0 4.5-1.8 4.5-4-2.6 0-4.5 1.6-4.5 4z"/><path d="M12 18c-3 0-4.5-1.8-4.5-4 2.6 0 4.5 1.6 4.5 4zM12 18c3 0 4.5-1.8 4.5-4-2.6 0-4.5 1.6-4.5 4z"/></g>',
+  cream: '<g stroke="#fff1c9" stroke-width="1.6" stroke-linecap="round" fill="none"><path d="M12 21V6"/><path d="M12 8c-3 0-4.5-1.8-4.5-4 2.6 0 4.5 1.6 4.5 4zM12 8c3 0 4.5-1.8 4.5-4-2.6 0-4.5 1.6-4.5 4z"/><path d="M12 13c-3 0-4.5-1.8-4.5-4 2.6 0 4.5 1.6 4.5 4zM12 13c3 0 4.5-1.8 4.5-4-2.6 0-4.5 1.6-4.5 4z"/><path d="M12 18c-3 0-4.5-1.8-4.5-4 2.6 0 4.5 1.6 4.5 4zM12 18c3 0 4.5-1.8 4.5-4-2.6 0-4.5 1.6-4.5 4z"/></g>',
+  black: '<path d="M15.5 3.5a8.8 8.8 0 1 0 5 15.6A9.6 9.6 0 0 1 15.5 3.5z" fill="#f1ecff"/><path d="M18.5 3l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z" fill="#f1ecff"/>',
+  blue: '<g stroke="#eaf6ff" stroke-width="1.6" stroke-linecap="round"><path d="M12 2.5v19M3.8 7.2l16.4 9.6M3.8 16.8l16.4-9.6"/><path d="M9.6 4.3L12 6.4l2.4-2.1M9.6 19.7L12 17.6l2.4 2.1M4.2 10.6l3-.6-.4-3M19.8 13.4l-3 .6.4 3M4.2 13.4l3 .6-.4 3M19.8 10.6l-3-.6.4-3"/></g>',
+  chocolate: '<path d="M12 21c0-6 2-11 8-15-1 8-3.5 12.5-8 15z" fill="#f3dcc0"/><path d="M12 21c0-5-2-8.5-7-11 .8 6 3 9.4 7 11z" fill="#e2c09a"/>',
+  lilac: '<g fill="#f6e6ff"><ellipse cx="12" cy="7" rx="2.6" ry="4"/><ellipse cx="12" cy="17" rx="2.6" ry="4"/><ellipse cx="7" cy="12" rx="4" ry="2.6"/><ellipse cx="17" cy="12" rx="4" ry="2.6"/></g><circle cx="12" cy="12" r="2.2" fill="#ffd86b"/>',
+  white: '<path d="M12 2.2l2.3 6.2 6.5.3-5.1 4 1.8 6.3L12 15.4 6.5 19l1.8-6.3-5.1-4 6.5-.3z" fill="#ffffff" stroke="#e6d6ff" stroke-width=".6"/>',
+  chinchilla: '<path d="M12 2.5l2.4 7.1L21.5 12l-7.1 2.4L12 21.5l-2.4-7.1L2.5 12l7.1-2.4z" fill="#f2f2f6"/>',
+  himalayan: '<path d="M3 19l6-11 3.5 5.5L15 9l6 10z" fill="#f4f7ff"/><path d="M7.4 11l1.6-3 1.6 2.4-1.2.6-1-.8z" fill="#7d8fc0"/>',
+  default: '<ellipse cx="12" cy="15.5" rx="4.6" ry="3.8" fill="#f7e9c8"/><circle cx="6.4" cy="10.6" r="1.8" fill="#f7e9c8"/><circle cx="10" cy="7.6" r="1.8" fill="#f7e9c8"/><circle cx="14" cy="7.6" r="1.8" fill="#f7e9c8"/><circle cx="17.6" cy="10.6" r="1.8" fill="#f7e9c8"/>'
+};
+function typeIcon(theme) {
+  return '<svg class="ticon" viewBox="0 0 24 24" aria-hidden="true">' + (TYPE_ICONS[theme] || TYPE_ICONS.default) + "</svg>";
+}
+function frontOrnaments() {
+  const corner = '<svg viewBox="0 0 60 60" aria-hidden="true"><path d="M4 40C4 18 18 4 40 4" fill="none" stroke="#5a3406" stroke-width="5" stroke-linecap="round"/><path d="M4 40C4 18 18 4 40 4" fill="none" stroke="#f7dc8a" stroke-width="2.4" stroke-linecap="round"/><path d="M12 46C14 28 28 14 46 12" fill="none" stroke="#c9922e" stroke-width="1.6"/><path d="M40 4c6 2 9 6 10 12-5-2-8-5-10-12zM4 40c2 6 6 9 12 10-2-5-5-8-12-10z" fill="#e6b84a" stroke="#6b3d0c" stroke-width=".8"/><path d="M17 17l5-5 5 5-5 5z" fill="#b45cff" stroke="#f7dc8a" stroke-width="1.2"/><circle cx="22" cy="17" r="1.4" fill="#f3d9ff"/></svg>';
+  return '<i class="orn tl">' + corner + '</i><i class="orn tr">' + corner + '</i><i class="orn bl">' + corner + '</i><i class="orn br">' + corner + '</i>' +
+    '<i class="gem gt"></i><i class="gem gb"></i><i class="gem gl"></i><i class="gem gr"></i>';
+}
 
 // ---------- card rendering ----------
 function corners() { return '<i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>'; }
 function cardFront(r, mini) {
   const rar = rarityOf(r);
   const pending = r.colorStatus === "predicted";
-  return `<div class="face front">${corners()}
-    <div class="cardtop">
-      <div class="rarity"><b>${rar.tier}</b><span class="stars">${"★".repeat(rar.stars)}${"☆".repeat(5 - rar.stars)}</span></div>
-      <div class="breedtag">${esc(r.breed || "Breed ?")}<br>${esc(r.sex || "")}</div>
-    </div>
-    <div class="photo"><img src="${photoSrc(r)}" alt="${esc(r.name)}">
-      ${r.sample ? '<span class="sampletag">SAMPLE</span>' : ""}
-      ${pending ? '<span class="pendingtag">COLOR PREDICTED</span>' : ""}
-      ${r.status === "sold" ? '<span class="soldribbon">SOLD</span>' : ""}
-      <span class="sexbadge">${r.sex === "Buck" ? "♂ Buck" : r.sex === "Doe" ? "♀ Doe" : "sex ?"}</span>
-    </div>
-    <div class="nameplate"><div class="nm">${esc(r.name)}</div><div class="sub2">${esc(r.color || "color ?")}${pending ? " (predicted)" : ""} · ${esc(r.breed || "")}</div></div>
-    <div class="cardfoot"><span>${ageStr(r.birth)}</span><span>${weightStr(r.weight)}</span><span>${esc(r.ear || "")}</span></div>
-  </div>`;
+  const theme = coatThemeOf(r);
+  const tierName = { Rare: "Rare", Uncommon: "Uncommon", Common: "Common" }[rar.tier] || rar.tier;
+  const colorName = String(r.color || "Color ?").replace(/ \(.*\)/, "");
+  const sire = r.sire ? byId(r.sire) : null, dam = r.dam ? byId(r.dam) : null;
+  return '<div class="face front restyle-v2' + (mini ? " mini-front" : "") + ' coat-' + theme + " rar-" + String(rar.tier).toLowerCase() + '">' + frontOrnaments() +
+    '<div class="rays"></div>' +
+    '<div class="cardtop">' +
+      '<div class="rarity"><span class="rcrown">♛</span><b>' + tierName + '</b><span class="rword">Rabbit</span><span class="stars">' + "★".repeat(rar.stars) + "☆".repeat(5 - rar.stars) + '</span></div>' +
+      '<div class="topright"><div class="breedtag">' + esc(r.breed || "Breed ?") + '</div>' +
+        '<div class="typeorb" title="' + esc(colorName) + ' type">' + typeIcon(theme) + '</div></div>' +
+    '</div>' +
+    '<div class="photo"><img src="' + photoSrc(r) + '" alt="' + esc(r.name) + '">' +
+      (r.sample ? '<span class="sampletag">SAMPLE</span>' : "") +
+      (pending ? '<span class="pendingtag">COLOR PREDICTED</span>' : "") +
+      (r.status === "sold" ? '<span class="soldribbon">SOLD</span>' : "") +
+      '<span class="sexbadge">' + (r.sex === "Buck" ? "♂ Buck" : r.sex === "Doe" ? "♀ Doe" : "sex ?") + '</span>' +
+    '</div>' +
+    '<div class="nameplate"><span class="npcrown">♛</span><i class="tail l"></i><i class="tail r"></i>' +
+      '<div class="nm">' + esc(r.name) + '</div>' +
+      '<div class="sub2"><span class="cname">' + esc(colorName) + (pending ? " (predicted)" : "") + '</span> · ' + esc(r.breed || "") + (r.sex ? " · " + esc(r.sex) : "") + '</div></div>' +
+    '<div class="frontinfo">' +
+      '<div class="fi parents"><span><i>Sire</i>' + esc(sire ? sire.name : "Unknown") + '</span><span><i>Dam</i>' + esc(dam ? dam.name : "Unknown") + '</span></div>' +
+      '<div class="fi stats"><span><i>Age</i>' + ageStr(r.birth) + '</span><span><i>Weight</i>' + weightStr(r.weight) + '</span>' + (r.ear ? '<span class="ear"><i>Ear</i>' + esc(r.ear) + '</span>' : "") + '</div>' +
+    '</div>' +
+  '</div>';
 }
 function cardBack(r) {
   const ped = pedigree(r); const rar = rarityOf(r);

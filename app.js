@@ -190,6 +190,88 @@ function frontOrnaments() {
     '<i class="gem gt"></i><i class="gem gb"></i><i class="gem gl"></i><i class="gem gr"></i>';
 }
 
+// ---------- fancy card fronts (v3): frame + fantasy scene ----------
+const FANCY_FRAME = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 900"> <defs> <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1b8"/><stop offset=".18" stop-color="#d9a13a"/><stop offset=".38" stop-color="#8a5610"/><stop offset=".55" stop-color="#f6d67a"/><stop offset=".75" stop-color="#a86c1a"/><stop offset=".9" stop-color="#fbe6a0"/><stop offset="1" stop-color="#7a4a0c"/></linearGradient> <linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a0"/><stop offset=".5" stop-color="#b8801f"/><stop offset="1" stop-color="#f3cf70"/></linearGradient> <linearGradient id="p" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0c8ff"/><stop offset=".35" stop-color="#a64cf0"/><stop offset=".7" stop-color="#5a1496"/><stop offset="1" stop-color="#d99aff"/></linearGradient> <linearGradient id="pd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a2cc0"/><stop offset="1" stop-color="#2a0648"/></linearGradient> <radialGradient id="pg"><stop offset="0" stop-color="#d070ff" stop-opacity=".9"/><stop offset="1" stop-color="#8a20d0" stop-opacity="0"/></radialGradient> <filter id="ds" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#000" flood-opacity=".7"/></filter> </defs> <!-- outer dark rim and gold band --> <rect x="4" y="4" width="592" height="892" rx="26" fill="none" stroke="#1a0c02" stroke-width="8"/> <rect x="9" y="9" width="582" height="882" rx="24" fill="none" stroke="url(#g)" stroke-width="12"/> <rect x="17" y="17" width="566" height="866" rx="18" fill="none" stroke="#4a2a06" stroke-width="2"/> <rect x="20" y="20" width="560" height="860" rx="16" fill="none" stroke="url(#pd)" stroke-width="5"/> <rect x="24" y="24" width="552" height="852" rx="14" fill="none" stroke="url(#g2)" stroke-width="3"/> <!-- purple glow veins --> <g filter="url(#ds)"> <!-- left vein --> <path d="M14 250 C30 300 6 340 24 400 C40 450 10 500 22 560 C30 600 14 640 18 680" fill="none" stroke="#12021f" stroke-width="12" stroke-linecap="round"/> <path d="M14 250 C30 300 6 340 24 400 C40 450 10 500 22 560 C30 600 14 640 18 680" fill="none" stroke="url(#p)" stroke-width="6" stroke-linecap="round"/> <path d="M22 330 L40 345 L30 360 L46 372" fill="none" stroke="#c86cff" stroke-width="2.5"/> <path d="M20 470 L4 490 L18 505" fill="none" stroke="#c86cff" stroke-width="2.5"/> <path d="M24 560 L44 575 L36 590" fill="none" stroke="#c86cff" stroke-width="2.5"/> <!-- right vein --> <path d="M586 230 C570 280 594 330 576 390 C560 440 590 490 578 550 C570 590 586 630 582 690" fill="none" stroke="#12021f" stroke-width="12" stroke-linecap="round"/> <path d="M586 230 C570 280 594 330 576 390 C560 440 590 490 578 550 C570 590 586 630 582 690" fill="none" stroke="url(#p)" stroke-width="6" stroke-linecap="round"/> <path d="M578 330 L560 345 L570 360 L554 372" fill="none" stroke="#c86cff" stroke-width="2.5"/> <path d="M580 470 L596 490 L582 505" fill="none" stroke="#c86cff" stroke-width="2.5"/> <!-- bottom vein --> <path d="M200 884 C260 872 300 894 350 878 C380 870 400 884 420 880" fill="none" stroke="#12021f" stroke-width="10" stroke-linecap="round"/> <path d="M200 884 C260 872 300 894 350 878 C380 870 400 884 420 880" fill="none" stroke="url(#p)" stroke-width="5" stroke-linecap="round"/> </g> <!-- corner clusters --> <g filter="url(#ds)"> <g id="cornerTL"> <!-- gnarled gold branches --> <path d="M6 150 C10 90 20 40 60 18 C90 4 140 8 170 14" fill="none" stroke="#3a2004" stroke-width="20" stroke-linecap="round"/> <path d="M6 150 C10 90 20 40 60 18 C90 4 140 8 170 14" fill="none" stroke="url(#g)" stroke-width="14" stroke-linecap="round"/> <path d="M14 120 C30 100 30 70 60 60 C80 54 90 40 110 36" fill="none" stroke="#5a3406" stroke-width="7" stroke-linecap="round"/> <path d="M14 120 C30 100 30 70 60 60 C80 54 90 40 110 36" fill="none" stroke="#f7dc8a" stroke-width="3" stroke-linecap="round"/> <path d="M40 150 C60 130 90 128 104 110 C112 100 126 100 134 92" fill="none" stroke="#4a2a06" stroke-width="9" stroke-linecap="round"/> <path d="M40 150 C60 130 90 128 104 110 C112 100 126 100 134 92" fill="none" stroke="url(#g2)" stroke-width="5" stroke-linecap="round"/> <path d="M30 170 C36 150 50 146 58 132" fill="none" stroke="#4a2a06" stroke-width="7" stroke-linecap="round"/> <path d="M30 170 C36 150 50 146 58 132" fill="none" stroke="#f3cf70" stroke-width="3.5" stroke-linecap="round"/> <!-- purple crystal shards --> <path d="M22 30 L44 8 L58 34 L40 62 Z" fill="url(#p)" stroke="#f1d27a" stroke-width="2"/> <path d="M22 30 L44 8 L40 36 Z" fill="#e6b0ff" opacity=".7"/> <path d="M4 70 L20 52 L30 80 L16 104 Z" fill="url(#p)" stroke="#f1d27a" stroke-width="2"/> <path d="M52 6 L78 2 L84 18 L60 22 Z" fill="url(#p)" stroke="#f1d27a" stroke-width="1.6"/> <path d="M8 120 L22 112 L26 140 L12 150 Z" fill="url(#p)" stroke="#f1d27a" stroke-width="1.6"/> </g> <use href="#cornerTL" transform="translate(600 0) scale(-1 1)"/> <use href="#cornerTL" transform="translate(0 900) scale(1 -1)"/> <use href="#cornerTL" transform="translate(600 900) scale(-1 -1)"/> </g> <!-- edge gems middle of sides --> <g filter="url(#ds)"> <path d="M300 0 L312 12 L300 24 L288 12 Z" fill="url(#p)" stroke="#f7dc8a" stroke-width="2"/> <path d="M300 876 L312 888 L300 900 L288 888 Z" fill="url(#p)" stroke="#f7dc8a" stroke-width="2"/> </g> <g filter="url(#ds)" fill="none" stroke-linecap="round"> <g stroke="#3a2004" stroke-width="9"> <path d="M16 190 C34 215 26 240 44 262"/><path d="M14 700 C34 720 26 745 46 760"/> <path d="M584 190 C566 215 574 240 556 262"/><path d="M586 700 C566 720 574 745 554 760"/> <path d="M120 886 C150 870 176 884 206 872"/><path d="M480 886 C450 870 424 884 394 872"/> <path d="M210 14 C240 26 262 12 290 18"/><path d="M390 14 C360 26 338 12 310 18"/> </g> <g stroke="url(#g)" stroke-width="5"> <path d="M16 190 C34 215 26 240 44 262"/><path d="M14 700 C34 720 26 745 46 760"/> <path d="M584 190 C566 215 574 240 556 262"/><path d="M586 700 C566 720 574 745 554 760"/> <path d="M120 886 C150 870 176 884 206 872"/><path d="M480 886 C450 870 424 884 394 872"/> <path d="M210 14 C240 26 262 12 290 18"/><path d="M390 14 C360 26 338 12 310 18"/> </g> </g> <g filter="url(#ds)"> <path d="M8 300 L22 290 L26 318 L12 326 Z" fill="url(#p)" stroke="#f1d27a" stroke-width="1.6"/> <path d="M590 600 L576 590 L574 618 L588 626 Z" fill="url(#p)" stroke="#f1d27a" stroke-width="1.6"/> <path d="M150 892 L166 884 L176 896 L160 900 Z" fill="url(#p)" stroke="#f1d27a" stroke-width="1.4"/> <path d="M440 892 L426 884 L416 896 L432 900 Z" fill="url(#p)" stroke="#f1d27a" stroke-width="1.4"/> </g> </svg>');
+function fancyScene(theme) {
+  const P = {
+    fawn:      ["#5b2a86", "#c9658f", "#ffb45a", "#2a1408", "#3a2410", "#1c2a0c"],
+    sandy:     ["#5a2f7a", "#c07a70", "#f2b870", "#2c1a0a", "#3a2812", "#1e2a0e"],
+    black:     ["#120a2e", "#2e1d5c", "#6a4aa0", "#0a0614", "#160f22", "#0a1008"],
+    blue:      ["#1d3a7a", "#5a7cc0", "#bcd8f4", "#12203a", "#1a2a44", "#142414"],
+    white:     ["#4a2378", "#b5648e", "#ffb65e", "#2a1408", "#3a2410", "#1c2a0c"],
+    chocolate: ["#3e2250", "#9a5a58", "#e0a060", "#22100a", "#301a0e", "#1a220c"],
+    lilac:     ["#4a2f72", "#a47ab8", "#f0c8e8", "#241428", "#30203a", "#1a2414"],
+    orange:    ["#5a2470", "#d0605a", "#ffb050", "#2c1006", "#3a1c0c", "#1e2a0c"],
+    cream:     ["#4e3a6e", "#c8a070", "#ffe2a8", "#2a200e", "#3a2e16", "#202a10"],
+    chinchilla:["#33384e", "#7a8098", "#d8dce8", "#14161e", "#20222c", "#121810"],
+    himalayan: ["#2e2c50", "#7a72a8", "#e0dcf4", "#12101e", "#1e1c2c", "#101610"],
+    default:   ["#4b1d78", "#9a5aa8", "#f0b070", "#2a1408", "#3a2410", "#1c2a0c"]
+  }[theme] || ["#4b1d78", "#9a5aa8", "#f0b070", "#2a1408", "#3a2410", "#1c2a0c"];
+  const night = theme === "black";
+  const uid = "s" + theme;
+  let rays = "";
+  for (let a = 150; a <= 250; a += 9) {
+    const x2 = 470 + 700 * Math.cos(a * Math.PI / 180), y2 = 470 + 700 * Math.sin(a * Math.PI / 180);
+    rays += "<path d='M470 470L" + x2.toFixed(0) + " " + y2.toFixed(0) + "'/>";
+  }
+  // pine tree silhouettes on both sides
+  const pine = (x, y, s, fill, op) => {
+    let d = "";
+    for (let k = 0; k < 5; k++) { const yy = y + k * 34 * s, w = (18 + k * 14) * s; d += "<path d='M" + x + " " + (yy - 40 * s) + "L" + (x - w) + " " + (yy + 10 * s) + "L" + (x + w) + " " + (yy + 10 * s) + "Z'/>"; }
+    d += "<rect x='" + (x - 4 * s) + "' y='" + (y + 140 * s) + "' width='" + (8 * s) + "' height='" + (60 * s) + "'/>";
+    return "<g fill='" + fill + "' opacity='" + op + "'>" + d + "</g>";
+  };
+  // leafy branch clusters (top corners)
+  const leaves = (cx, cy, n, fill, seed) => {
+    let g = "";
+    for (let i = 0; i < n; i++) {
+      const a = (i * 137.5 + seed) * Math.PI / 180, rr = 20 + (i * 17) % 110;
+      const x = cx + Math.cos(a) * rr * 1.3, y = cy + Math.sin(a) * rr * 0.9;
+      g += "<ellipse cx='" + x.toFixed(0) + "' cy='" + y.toFixed(0) + "' rx='" + (16 + (i % 4) * 4) + "' ry='" + (7 + (i % 3) * 2) + "' transform='rotate(" + ((i * 47) % 180) + " " + x.toFixed(0) + " " + y.toFixed(0) + ")'/>";
+    }
+    return "<g fill='" + fill + "'>" + g + "</g>";
+  };
+  let sparkle = "";
+  for (let i = 0; i < 26; i++) { const x = (i * 97) % 600, y = 380 + (i * 53) % 480; sparkle += "<circle cx='" + x + "' cy='" + y + "' r='" + (1.5 + (i % 3)) + "'/>"; }
+  const svg = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 900' preserveAspectRatio='xMidYMid slice'>"
+    + "<defs>"
+    + "<linearGradient id='k" + uid + "' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='" + P[0] + "'/><stop offset='.38' stop-color='" + P[1] + "'/><stop offset='.62' stop-color='" + P[2] + "'/><stop offset='1' stop-color='" + P[3] + "'/></linearGradient>"
+    + "<radialGradient id='u" + uid + "' cx='.5' cy='.5' r='.5'><stop offset='0' stop-color='#fffbe6'/><stop offset='.18' stop-color='#ffe39a' stop-opacity='.95'/><stop offset='.45' stop-color='#ffc25a' stop-opacity='.55'/><stop offset='1' stop-color='#ff9a30' stop-opacity='0'/></radialGradient>"
+    + "<linearGradient id='g" + uid + "' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='" + P[4] + "'/><stop offset='1' stop-color='" + P[5] + "'/></linearGradient>"
+    + "<filter id='b" + uid + "'><feGaussianBlur stdDeviation='6'/></filter>"
+    + "</defs>"
+    + "<rect width='600' height='900' fill='url(#k" + uid + ")'/>"
+    // clouds
+    + "<g fill='#fff' opacity='" + (night ? ".08" : ".22") + "' filter='url(#b" + uid + ")'><ellipse cx='150' cy='120' rx='150' ry='34'/><ellipse cx='420' cy='80' rx='170' ry='30'/><ellipse cx='300' cy='230' rx='120' ry='22'/></g>"
+    + (night ? "<circle cx='470' cy='450' r='60' fill='#e8e6ff' opacity='.85'/><circle cx='446' cy='436' r='52' fill='" + P[1] + "' opacity='.9'/>" : "")
+    + "<g stroke='#ffe7a8' stroke-opacity='" + (night ? ".08" : ".28") + "' stroke-width='10'>" + rays + "</g>"
+    + "<circle cx='470' cy='470' r='210' fill='url(#u" + uid + ")'/>"
+    + (night ? "" : "<circle cx='470' cy='470' r='44' fill='#fff6d0'/>")
+    // distant hills
+    + "<path d='M0 560 Q120 500 250 550 T600 520 V900 H0z' fill='" + P[4] + "' opacity='.75'/>"
+    // far trees
+    + pine(70, 420, 1.1, "#140c1e", ".8") + pine(540, 400, 1.2, "#140c1e", ".8") + pine(130, 470, .7, "#1c1226", ".6")
+    + "<path d='M0 640 Q150 600 300 640 T600 620 V900 H0z' fill='url(#g" + uid + ")'/>"
+    + "<path d='M0 760 Q160 720 320 760 T600 740 V900 H0z' fill='" + P[5] + "'/>"
+    // mossy ground texture
+    + "<g fill='#6a8a2a' opacity='.25'><ellipse cx='80' cy='820' rx='70' ry='18'/><ellipse cx='520' cy='850' rx='80' ry='20'/><ellipse cx='300' cy='880' rx='120' ry='16'/></g>"
+    // log
+    + "<path d='M-20 720 C120 690 300 760 620 700 L620 745 C300 805 120 740 -20 770Z' fill='#3a2210'/>"
+    + "<path d='M-20 722 C120 692 300 762 620 702' fill='none' stroke='#7a5430' stroke-width='6' opacity='.7'/>"
+    // top corner foliage
+    + "<path d='M-10 -10 C80 20 120 60 200 40' fill='none' stroke='#1a1008' stroke-width='12'/>"
+    + leaves(20, 10, 22, "#1c1408", 10) + leaves(590, 0, 20, "#1a1208", 60)
+    + "<g fill='#ffe08a' opacity='.55'>" + sparkle + "</g>"
+    + "</svg>";
+  return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
+}
+function fancyCrown() {
+  return '<svg class="crwn" viewBox="0 0 64 40" aria-hidden="true"><defs><linearGradient id="cgf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff2b8"/><stop offset=".5" stop-color="#e8b53e"/><stop offset="1" stop-color="#9a6212"/></linearGradient></defs><path d="M6 30 L3 10 L17 21 L32 4 L47 21 L61 10 L58 30 Z" fill="url(#cgf)" stroke="#5a3406" stroke-width="1.6" stroke-linejoin="round"/><rect x="6" y="29" width="52" height="7" rx="2" fill="url(#cgf)" stroke="#5a3406" stroke-width="1.4"/><circle cx="3" cy="8" r="2.6" fill="#f6d67a"/><circle cx="32" cy="3" r="3" fill="#f6d67a"/><circle cx="61" cy="8" r="2.6" fill="#f6d67a"/><circle cx="18" cy="32.5" r="1.8" fill="#a64cf0"/><circle cx="32" cy="32.5" r="2.2" fill="#c86cff"/><circle cx="46" cy="32.5" r="1.8" fill="#a64cf0"/></svg>';
+}
+function fancyShieldIcon() {
+  return '<svg class="rsil" viewBox="0 0 40 30" aria-hidden="true"><g fill="#d9a64a"><ellipse cx="19" cy="20" rx="11" ry="7"/><circle cx="29" cy="13" r="5"/><ellipse cx="27" cy="5" rx="2" ry="6" transform="rotate(-10 27 5)"/><ellipse cx="32" cy="5.5" rx="2" ry="6" transform="rotate(12 32 5)"/><ellipse cx="9" cy="24" rx="3" ry="4"/><ellipse cx="27" cy="25" rx="3" ry="3.5"/><circle cx="8.5" cy="17" r="2.6"/></g></svg>';
+}
+
 // ---------- card rendering ----------
 function corners() { return '<i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>'; }
 function cardFront(r, mini) {
@@ -199,26 +281,33 @@ function cardFront(r, mini) {
   const tierName = { Rare: "Rare", Uncommon: "Uncommon", Common: "Common" }[rar.tier] || rar.tier;
   const colorName = String(r.color || "Color ?").replace(/ \(.*\)/, "");
   const sire = r.sire ? byId(r.sire) : null, dam = r.dam ? byId(r.dam) : null;
-  return '<div class="face front restyle-v2' + (mini ? " mini-front" : "") + ' coat-' + theme + " rar-" + String(rar.tier).toLowerCase() + '">' + frontOrnaments() +
-    '<div class="rays"></div>' +
-    '<div class="cardtop">' +
-      '<div class="rarity"><span class="rcrown">♛</span><b>' + tierName + '</b><span class="rword">Rabbit</span><span class="stars">' + "★".repeat(rar.stars) + "☆".repeat(5 - rar.stars) + '</span></div>' +
-      '<div class="topright"><div class="breedtag">' + esc(r.breed || "Breed ?") + '</div>' +
-        '<div class="typeorb" title="' + esc(colorName) + ' type">' + typeIcon(theme) + '</div></div>' +
-    '</div>' +
-    '<div class="photo"><img src="' + photoSrc(r) + '" alt="' + esc(r.name) + '">' +
+  const sireName = r.sireName || (sire ? sire.name : "");
+  const damName = r.damName || (dam ? dam.name : "");
+  return '<div class="face front restyle-v2 fancy-v3' + (mini ? " mini-front" : "") + (r.photo ? " hasphoto" : " noimg") + ' coat-' + theme + " rar-" + String(rar.tier).toLowerCase() + '">' +
+    '<div class="scene" style="background-image:url(&quot;' + fancyScene(theme) + '&quot;)"></div>' +
+    '<div class="photo"><img src="' + photoSrc(r) + '" alt="' + esc(r.name) + '"></div>' +
+    '<div class="shade"></div>' +
+    '<img class="frameimg" src="' + FANCY_FRAME + '" alt="" aria-hidden="true">' +
+    '<div class="rarity shield"><span class="rcrown">' + fancyCrown() + '</span><div class="shbody"><b>' + tierName + '</b><span class="rword">Rabbit</span><span class="stars">' + "★".repeat(rar.stars) + "☆".repeat(5 - rar.stars) + '</span>' + fancyShieldIcon() + '</div></div>' +
+    '<div class="breedtag plaque">' + esc(r.breed || "Breed ?") + '</div>' +
+    '<div class="phototags">' +
       (r.sample ? '<span class="sampletag">SAMPLE</span>' : "") +
       (pending ? '<span class="pendingtag">COLOR PREDICTED</span>' : "") +
       (r.status === "sold" ? '<span class="soldribbon">SOLD</span>' : "") +
-      '<span class="sexbadge">' + (r.sex === "Buck" ? "♂ Buck" : r.sex === "Doe" ? "♀ Doe" : "sex ?") + '</span>' +
     '</div>' +
-    '<div class="nameplate"><span class="npcrown">♛</span><i class="tail l"></i><i class="tail r"></i>' +
+    '<div class="fpanel fleft"><div class="fpt">Parents</div>' +
+      '<div class="frow"><i>Sire</i><span>' + esc(sireName || "Unknown") + '</span></div>' +
+      '<div class="frow"><i>Dam</i><span>' + esc(damName || "Unknown") + '</span></div>' +
+      '<div class="frow"><i>Color</i><span>' + esc(colorName) + (pending ? " (pred.)" : "") + '</span></div>' +
+    '</div>' +
+    '<div class="fpanel fright"><div class="fpt">Details</div>' +
+      '<div class="frow"><i>Age</i><span>' + ageStr(r.birth) + '</span></div>' +
+      '<div class="frow"><i>Weight</i><span>' + weightStr(r.weight) + '</span></div>' +
+      '<div class="frow"><i>Sex</i><span>' + (r.sex === "Buck" ? "♂ Buck" : r.sex === "Doe" ? "♀ Doe" : "?") + '</span></div>' +
+    '</div>' +
+    '<div class="nameplate banner"><span class="npcrown">' + fancyCrown() + '</span>' +
       '<div class="nm">' + esc(r.name) + '</div>' +
-      '<div class="sub2"><span class="cname">' + esc(colorName) + (pending ? " (predicted)" : "") + '</span> · ' + esc(r.breed || "") + (r.sex ? " · " + esc(r.sex) : "") + '</div></div>' +
-    '<div class="frontinfo">' +
-      '<div class="fi parents"><span><i>Sire</i>' + esc(sire ? sire.name : "Unknown") + '</span><span><i>Dam</i>' + esc(dam ? dam.name : "Unknown") + '</span></div>' +
-      '<div class="fi stats"><span><i>Age</i>' + ageStr(r.birth) + '</span><span><i>Weight</i>' + weightStr(r.weight) + '</span>' + (r.ear ? '<span class="ear"><i>Ear</i>' + esc(r.ear) + '</span>' : "") + '</div>' +
-    '</div>' +
+      '<div class="sub2"><span class="ln"></span><span class="cname">' + esc(r.breed || "") + (r.sex ? " · " + esc(r.sex) : "") + '</span><span class="ln"></span></div></div>' +
   '</div>';
 }
 function cardBack(r) {

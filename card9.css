@@ -111,3 +111,37 @@
 
 .card.flipped .face.front{pointer-events:none}
 .card:not(.flipped) .face.back{pointer-events:none}
+
+/* v10 — photo sized like Brennan's card: full sitting rabbit, paws and log */
+.b9 .b9photo{left:24%;top:4%;width:54%;height:64%;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 9%,#000 91%,transparent 100%),linear-gradient(180deg,transparent 0,#000 6%,#000 90%,transparent 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent 0,#000 9%,#000 91%,transparent 100%),linear-gradient(180deg,transparent 0,#000 6%,#000 90%,transparent 100%);mask-composite:intersect}
+.b9 .b9photo img{object-fit:contain;object-position:50% 50%}
+.b9.hasphoto .b9photo{left:29.36%;top:8.38%;width:45.54%;height:57.01%}
+.b9.hasphoto .b9photo img{object-fit:contain}
+.b9.hasphoto .b9photo.b9law{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 7%,#000 88%,transparent 100%),linear-gradient(180deg,transparent 0,#000 3%,#000 97%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 7%,#000 88%,transparent 100%),linear-gradient(180deg,transparent 0,#000 3%,#000 97%,transparent 100%)}
+.b9.noimg .b9photo{left:25%;top:3%;width:52%;height:63%}
+.b9 .b9pic{position:absolute;left:24.5%;top:14.2%;z-index:9;font:700 max(10px,2.1cqw) system-ui,sans-serif;color:#fbe6b8;background:rgba(26,8,36,.82);border:1px solid #e3ab3e;border-radius:99px;padding:.6cqw 1.6cqw;box-shadow:0 0 1cqw rgba(0,0,0,.6);cursor:pointer}
+.b9prev{text-align:center;margin-bottom:10px}
+.b9prev img{max-height:220px;max-width:70%;border-radius:10px;border:2px solid var(--gold,#e6b84a)}
+/* back: entered info */
+.b9entered .b9bk-id{display:flex;gap:8px;align-items:flex-start;margin-bottom:4px}
+.b9entered .b9bk-id img{width:64px;height:84px;object-fit:cover;border-radius:6px;border:1px solid var(--gold,#e6b84a);flex:none}
+.b9entered .b9bk-id>div{flex:1}
+.b9entered .b9sub2{margin-top:6px;font-size:10px}
+.b9bsamp{font-size:8px;color:#ffcf80;background:rgba(120,60,0,.8);border-radius:5px;padding:0 4px;text-transform:uppercase;letter-spacing:.5px;font-weight:normal}
+.b9bnr{color:#a99ab5;font-style:italic}
+.b9blist{margin:2px 0 0 16px;padding:0;font-size:11px}
+.b9btext{font-size:11px;line-height:1.35}
+/* v11 — Rabbit Info panel replaces the strength/stats block; ARBA standard */
+.b9 .b9info{left:2.4%;top:44.4%;width:22.6%;height:31%;padding:1cqw 1.1cqw .6cqw;display:flex;flex-direction:column;justify-content:flex-start;gap:.35cqw}
+.b9 .b9info .b9h{font-size:2.2cqw;margin-bottom:.3cqw}
+.b9 .b9i{display:flex;flex-direction:column;line-height:1.05}
+.b9 .b9i span{font-size:1.5cqw;text-transform:uppercase;letter-spacing:.06em;color:#e7b54a}
+.b9 .b9i b{font-size:2.05cqw;color:#fff;font-family:Georgia,serif;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.b9 .b9i b s{text-decoration:none;color:#c8b8c8;font-style:italic;font-weight:normal}
+.b9 .b9arba{margin-top:.3cqw;border-top:.2cqw solid rgba(227,171,62,.5);padding-top:.4cqw}
+.b9 .b9std{font-size:1.45cqw;color:#f3dcb0;line-height:1.1;font-family:Georgia,serif}
+.b9 .b9info .b9samp{bottom:.3cqw}
+.b9aline{font-size:13px;line-height:1.4;margin:3px 0}
+.b9cmp{color:#ffe3a3}
+.b9src{font-size:11px;color:#b9a8c8;margin-top:6px;font-style:italic}
+.b9entered .b9cmp{color:#ffe3a3}

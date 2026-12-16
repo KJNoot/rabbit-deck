@@ -89,6 +89,105 @@ const EXAMPLE = { strength: 95, agility: 88, temperament: 96, diversity: 94, pot
 function cardData(r) { if (!r.card) r.card = {}; return r.card; }
 function shown(v) { return (v === undefined || v === null || v === "") ? "" : String(v); }
 window.b9CardData = cardData;
+window.b9ArbaInfo = arbaInfo;
+
+// ---------- ARBA standard lookup (real published facts only; see arba.js for sources) ----------
+const ARBA_ALIAS = { "standard rex": "rex", "sable": "american sable", "hotot": "blanc de hotot", "continental": "continental giant", "conti": "continental giant" };
+function normBreed(b) { return String(b || "").toLowerCase().replace(/[\u2019\u2018`]/g, "'").replace(/\s+/g, " ").trim(); }
+function arbaBreed(name) {
+  const n = normBreed(name); if (!n || typeof ARBA_BREEDS === "undefined") return null;
+  for (const k of Object.keys(ARBA_BREEDS)) if (normBreed(k) === n) return { key: k, d: ARBA_BREEDS[k] };
+  const a = ARBA_ALIAS[n];
+  if (a) for (const k of Object.keys(ARBA_BREEDS)) if (normBreed(k) === normBreed(a)) return { key: k, d: ARBA_BREEDS[k] };
+  return null;
+}
+function ageMonths(b) {
+  if (!b) return null; const d = new Date(b + "T00:00:00"); if (isNaN(d)) return null;
+  let m = (TODAY.getFullYear() - d.getFullYear()) * 12 + (TODAY.getMonth() - d.getMonth()); if (TODAY.getDate() < d.getDate()) m--;
+  return m < 0 ? null : m;
+}
+function lbNum(t) {
+  let v = 0; String(t).trim().split(/\s+/).forEach(p => { if (p.includes("/")) { const q = p.split("/").map(Number); v += q[0] / q[1]; } else v += Number(p); }); return v;
+}
+function fmtLb(x) { const w = Math.floor(x + 1e-9), f = x - w; const fr = Math.abs(f - .25) < .01 ? "1/4" : Math.abs(f - .5) < .01 ? "1/2" : Math.abs(f - .75) < .01 ? "3/4" : ""; return (w || !fr ? w : "") + (fr ? (w ? " " : "") + fr : ""); }
+function parseStd(t) {
+  t = String(t).replace(/[\u2013-]/g, "-").replace(/\s+/g, " ").trim(); let m;
+  if ((m = t.match(/^Over (.+)$/i))) return { kind: "over", lo: lbNum(m[1]) };
+  if ((m = t.match(/^Under (.+)$/i))) return { kind: "under", hi: lbNum(m[1]) };
+  if ((m = t.match(/^(.+?)\s*-\s*(.+)$/))) return { kind: "range", lo: lbNum(m[1]), hi: lbNum(m[2]) };
+  return null;
+}
+function stdText(t) { const p = parseStd(t); if (!p) return t + " lb";
+  if (p.kind === "over") return "over " + fmtLb(p.lo) + " lb"; if (p.kind === "under") return "under " + fmtLb(p.hi) + " lb"; return fmtLb(p.lo) + "\u2013" + fmtLb(p.hi) + " lb"; }
+function arbaInfo(r) {
+  const breed = String(r.breed || "").trim();
+  const out = { breed, found: null, lines: [], compare: "", colorNote: "" };
+  if (!breed) { out.lines.push("No breed entered yet."); return out; }
+  const hit = arbaBreed(breed);
+  if (!hit) {
+    if (/continental/i.test(breed)) out.lines.push("Continental Giant is not on the ARBA recognized breeds list (updated Dec 12, 2024), so there is no ARBA standard for it. ARBA standard: not loaded.");
+    else out.lines.push("\u201c" + breed + "\u201d was not found on the ARBA recognized breeds list (updated Dec 12, 2024). ARBA standard: not loaded yet.");
+    out.compare = "No ARBA weight standard is loaded for this breed.";
+    return out;
+  }
+  const d = hit.d; out.found = hit.key; out.d = d;
+  out.lines.push("ARBA recognized breed. Show classes: " + d.cls + " Class (" + (d.cls === 6 ? "senior, intermediate, junior" : "senior, junior") + "; buck or doe).");
+  const vs = d.vars || [];
+  out.lines.push(vs.length === 1 && vs[0] === "Standard" ? "Showroom variety: Standard." : "Recognized showroom varieties: " + vs.join(", ") + ".");
+  if (d.max) out.lines.push("ARBA poster maximum weight: " + (d.max === "none" ? "none" : d.max + " lb") + ".");
+  const sex = r.sex === "Buck" ? "buck" : r.sex === "Doe" ? "doe" : null;
+  const sr = d.sr || null;
+  if (sr) out.lines.push("Senior weight: " + (sex ? stdText(sr[sex][0]) + " (" + sex + ")" : "buck " + stdText(sr.buck[0]) + ", doe " + stdText(sr.doe[0])) + ". Senior = over " + sr.buck[1] + " months.");
+  else out.lines.push("Senior weight: not loaded yet.");
+  const w = r.weight ? Number(r.weight) : null;
+  const months = ageMonths(r.birth);
+  const wl = w ? (Math.round(w * 10) / 10) + " lb" : "";
+  if (!w) out.compare = "No weight entered yet.";
+  else if (!sex) out.compare = "Enter the sex to compare " + wl + " with the senior buck or doe weight.";
+  else if (!sr) out.compare = "Senior weight for this breed is not loaded yet.";
+  else if (months === null) out.compare = "Enter the birth date to know if " + wl + " is a senior weight.";
+  else {
+    const seniorAt = sr[sex][1];
+    if (months < seniorAt) out.compare = wl + " at " + ageStr(r.birth) + ": still growing. Compared with the senior weight only once the rabbit is a senior (over " + seniorAt + " months). Senior " + sex + ": " + stdText(sr[sex][0]) + ".";
+    else {
+      const p = parseStd(sr[sex][0]); const who = "senior " + sex;
+      if (p.kind === "range") out.compare = w < p.lo ? wl + " is under the " + who + " range of " + stdText(sr[sex][0]) + "." : w > p.hi ? wl + " is over the " + who + " range of " + stdText(sr[sex][0]) + "." : wl + " is inside the " + who + " range of " + stdText(sr[sex][0]) + ".";
+      else if (p.kind === "over") out.compare = w > p.lo ? wl + " is over the " + who + " minimum of " + fmtLb(p.lo) + " lb." : wl + " is not over the " + who + " minimum of " + fmtLb(p.lo) + " lb.";
+      else if (p.kind === "under") out.compare = w < p.hi ? wl + " is under the " + who + " limit of " + fmtLb(p.hi) + " lb." : wl + " is not under the " + who + " limit of " + fmtLb(p.hi) + " lb.";
+    }
+  }
+  const col = String(r.color || "").replace(/ \(.*\)/, "").trim();
+  if (col && vs.length && !(vs.length === 1 && vs[0] === "Standard") && !vs.some(v => /pattern/i.test(v))) {
+    const hitC = vs.some(v => v.toLowerCase() === col.toLowerCase());
+    out.colorNote = hitC ? col + " is a recognized " + hit.key + " variety." : col + " is not listed as a " + hit.key + " showroom variety (" + vs.join(", ") + ").";
+  }
+  return out;
+}
+function infoRows(r, ab) {
+  const row = (k, v) => '<div class="b9i"><span>' + k + '</span><b>' + v + '</b></div>';
+  const nr = '<s>\u2014</s>';
+  const arbaLine = ab.found ? ab.d.cls + " Class" : (ab.breed ? "Not loaded" : "\u2014");
+  let std = "";
+  if (ab.found && ab.d.sr) { const sex = r.sex === "Buck" ? "buck" : r.sex === "Doe" ? "doe" : null; std = sex ? "Sr " + sex + " " + stdText(ab.d.sr[sex][0]) : "Sr buck " + stdText(ab.d.sr.buck[0]); }
+  return '<div class="b9h">Rabbit Info</div>' +
+    row("Age", r.birth ? esc(ageStr(r.birth)) : nr) +
+    row("Weight", r.weight ? esc(weightStr(r.weight)) : nr) +
+    row("Sex", r.sex ? esc(r.sex) : nr) +
+    row("Ear no.", r.ear ? esc(r.ear) : nr) +
+    '<div class="b9i b9arba"><span>ARBA</span><b>' + esc(arbaLine) + '</b></div>' +
+    (std ? '<div class="b9std">' + esc(std) + '</div>' : (!ab.found && ab.breed ? '<div class="b9std">standard not loaded</div>' : "")) +
+    (r.sample ? '<div class="b9samp">sample</div>' : "");
+}
+function arbaSheetHTML(r) {
+  const ab = arbaInfo(r);
+  return '<div class="panel" style="margin-top:10px"><div class="pt"><span>ARBA standard \u2014 ' + esc(ab.breed || "no breed") + '</span></div>' +
+    ab.lines.map(l => '<div class="b9aline">' + esc(l) + '</div>').join("") +
+    '<div class="b9aline b9cmp"><b>Weight check:</b> ' + esc(ab.compare || "\u2014") + '</div>' +
+    (ab.colorNote ? '<div class="b9aline"><b>Color:</b> ' + esc(ab.colorNote) + '</div>' : "") +
+    '<div class="b9aline"><b>Size group (small / medium / large):</b> not loaded yet. ARBA lists each breed as 4 Class or 6 Class; the small / medium / large grouping will be added from the guidelines.</div>' +
+    (ab.found ? '<div class="b9src">Sources: ' + esc(ARBA_SOURCES.list) + '; ' + esc(ARBA_SOURCES.fair) + (ab.d.max ? '; ' + esc(ARBA_SOURCES.poster) : "") + '.</div>' : '<div class="b9src">Source: ' + esc(ARBA_SOURCES.list) + '.</div>') +
+    '</div>';
+}
 
 // ---------- the front ----------
 window.cardFront = cardFront = function (r, mini) {
@@ -104,7 +203,7 @@ window.cardFront = cardFront = function (r, mini) {
   const geneRows = LOCUS_KEYS.map(L => { const p = r.genes ? normPair(L, r.genes[L]) : null;
     return '<div class="b9g"><b>' + L + ':</b><span>' + GENE_NAMES[L] + '</span><em>' + (p ? esc(pairStr(p)) : "?") + '</em></div>'; }).join("");
   const anyGene = genesKnown(r) || (r.genes && LOCUS_KEYS.some(L => normPair(L, r.genes[L])));
-  const statRows = STATS.map(([k, lab]) => '<div class="b9s" data-stat="' + k + '"><i>' + ICONS[k] + '</i><div><span>' + lab + '</span><b>' + (shown(c[k]) ? esc(shown(c[k])) : "—") + '</b></div></div>').join("");
+  const ab = arbaInfo(r);
   const traits = (c.traits || []).filter(t => t && String(t).trim());
   const age = r.birth ? ageStr(r.birth) : "", wt = r.weight ? weightStr(r.weight) : "";
   const aboutTxt = shown(c.about) ? esc(c.about) : '<span class="b9nr">Not recorded yet — tap to write about ' + esc(nm) + '.</span>' +
@@ -114,7 +213,7 @@ window.cardFront = cardFront = function (r, mini) {
   return '<div class="face front b9' + (mini ? " mini-front" : "") + (r.photo ? " hasphoto" : " noimg") + ' coat-' + theme + ' rar-' + String(rar.tier).toLowerCase() + '">' +
     '<div class="scene" style="background-image:url(&quot;' + fancyScene(theme) + '&quot;)"></div>' +
     '<div class="b9sun"></div>' +
-    '<div class="b9photo" data-b9="flipzone"><img src="' + photoSrc(r) + '" alt="' + esc(nm) + '"></div>' +
+    '<div class="b9photo' + (r.photo && r.id === "law" ? " b9law" : "") + '" data-b9="photo" role="button" aria-label="Photo"><img src="' + photoSrc(r) + '" alt="' + esc(nm) + '"></div>' +
     '<div class="b9vign"></div>' +
     '<img class="b9frame" src="' + FRAME9 + '" alt="" aria-hidden="true">' +
     '<div class="b9shield" data-b9="rarity" role="button" aria-label="Rarity">' + SHIELD + '<span class="b9crown">' + CROWN + '</span>' +
@@ -126,8 +225,7 @@ window.cardFront = cardFront = function (r, mini) {
     '<div class="b9panel b9genes" data-b9="genes" role="button" aria-label="Genetic profile"><div class="b9h">Genetic<br>Profile</div>' + geneRows +
       (anyGene ? "" : '<div class="b9foot">genes unknown</div>') + '</div>' +
     '<div class="b9parents" data-b9="parents" role="button" aria-label="Parents"><span>Parents</span><b>' + esc(sireName || "—") + ' × ' + esc(damName || "—") + '</b></div>' +
-    '<div class="b9panel b9stats" data-b9="stats" role="button" aria-label="Strength and stats">' + statRows +
-      (sampleNums && STATS.some(([k]) => shown(c[k])) ? '<div class="b9samp">sample</div>' : "") + '</div>' +
+    '<div class="b9panel b9info" data-b9="info" role="button" aria-label="Rabbit info and ARBA standard">' + infoRows(r, ab) + '</div>' +
     '<div class="b9panel b9traits" data-b9="traits" role="button" aria-label="Special traits"><div class="b9h">Special Traits</div>' +
       (traits.length ? traits.slice(0, 4).map(t => '<div class="b9t"><i>' + ICONS.paw + '</i>' + esc(t) + '</div>').join("") : '<div class="b9t b9nr"><i>' + ICONS.paw + '</i>Not recorded</div>') + '</div>' +
     '<div class="b9name" data-b9="name" role="button" aria-label="Name">' + BANNER + '<span class="b9ncrown">' + CROWN + '</span>' +
@@ -136,7 +234,7 @@ window.cardFront = cardFront = function (r, mini) {
     '<div class="b9panel b9about" data-b9="about" role="button" aria-label="About"><div class="b9h">About <i>-</i></div><div class="b9txt">' + aboutTxt + '</div></div>' +
     '<div class="b9panel b9fun" data-b9="fun" role="button" aria-label="Fun fact"><div class="b9h"><i>' + ICONS.bulb + '</i>Fun Fact</div><div class="b9txt">' + funTxt + '</div><span class="b9bigpaw">' + ICONS.paw + '</span></div>' +
     '<div class="b9tags">' + (r.sample ? '<span class="sampletag">SAMPLE</span>' : "") + (r.status === "sold" ? '<span class="soldribbon">SOLD</span>' : "") + '</div>' +
-    (mini ? "" : '<button class="b9flip" data-b9="flip" aria-label="Flip card">↻ Flip</button>') +
+    (mini ? "" : '<button class="b9flip" data-b9="flip" aria-label="Flip card">↻ Flip</button><button class="b9pic" data-b9="photo" aria-label="Change photo">📷 Photo</button>') +
   '</div>';
 };
 
@@ -159,18 +257,17 @@ function sampleBox(r, c) { return '<label class="b9chk"><input type="checkbox" i
 function openSheet(kind, r) {
   const c = cardData(r);
   const isLaw = r.id === "law";
-  if (kind === "stats") {
-    const det = [["Age", ageStr(r.birth)], ["Born", fmtDate(r.birth)], ["Weight", weightStr(r.weight)], ["Sex", r.sex || "—"], ["Color", r.color || "—"], ["Ear no.", r.ear || "—"]]
-      .map(([k, v]) => '<div class="kv"><span>' + k + '</span><span>' + esc(v) + '</span></div>').join("");
-    sheet("Strength & stats — " + r.name,
-      '<div class="info">Your own scores (0–100). Leave a box blank if it is not scored yet.</div>' +
-      STATS.map(([k, lab]) => '<label class="f">' + lab + '</label><input class="t" type="number" min="0" max="100" inputmode="numeric" id="b9_' + k + '" value="' + esc(shown(c[k])) + '" placeholder="not recorded">').join("") +
-      sampleBox(r, c) +
-      (isLaw ? '<button class="btn alt small" id="b9ex" type="button">Fill with the numbers from Brennan\'s example card (sample)</button>' : "") +
-      '<div class="panel" style="margin-top:10px"><div class="pt"><span>Details from records</span></div>' + det + '</div>',
-      (d) => { STATS.forEach(([k]) => { const v = val(d, "b9_" + k); c[k] = v === "" ? "" : Math.max(0, Math.min(100, Math.round(Number(v)))); }); c.sampleFields = $(d, "b9samp").checked; },
+  if (kind === "info" || kind === "stats") {
+    sheet("Rabbit info — " + r.name,
+      '<label class="f">Birth date</label><input class="t" type="date" id="b9birth" value="' + esc(r.birth || "") + '">' +
+      '<div class="kv"><span>Age now</span><span>' + esc(ageStr(r.birth)) + '</span></div>' +
+      '<label class="f">Weight (lb)</label><input class="t" type="number" step="0.1" min="0" inputmode="decimal" id="b9wt" value="' + esc(r.weight || "") + '" placeholder="not recorded">' +
+      '<label class="f">Sex</label><select class="t" id="b9sx2"><option value="" ' + (!r.sex ? "selected" : "") + '>—</option><option ' + (r.sex === "Buck" ? "selected" : "") + '>Buck</option><option ' + (r.sex === "Doe" ? "selected" : "") + '>Doe</option></select>' +
+      '<label class="f">Ear no.</label><input class="t" id="b9ear" value="' + esc(r.ear || "") + '" placeholder="not recorded">' +
+      '<label class="f">Health notes</label><textarea class="t" id="b9health" rows="2">' + esc(r.health || "") + '</textarea>' +
+      arbaSheetHTML(r),
+      (d) => { r.birth = val(d, "b9birth"); const w = val(d, "b9wt"); r.weight = w === "" ? null : Number(w); r.sex = val(d, "b9sx2"); r.ear = val(d, "b9ear"); r.health = val(d, "b9health"); },
       '<button class="btn alt" data-nav="flip">Full details (back)</button>');
-    const ex = document.getElementById("b9ex"); if (ex) ex.onclick = () => { STATS.forEach(([k]) => document.getElementById("b9_" + k).value = EXAMPLE[k]); document.getElementById("b9samp").checked = true; };
     return;
   }
   if (kind === "genes") {
@@ -220,18 +317,28 @@ function openSheet(kind, r) {
   if (kind === "traits") {
     const t = c.traits || [];
     sheet("Special traits — " + r.name,
-      '<div class="info">Up to 4 short traits. Leave blank if none.</div>' + [0, 1, 2, 3].map(i => '<input class="t" id="b9t' + i + '" value="' + esc(t[i] || "") + '" placeholder="Trait ' + (i + 1) + '" style="margin-bottom:6px">').join("") + sampleBox(r, c) +
-      (isLaw ? '<button class="btn alt small" id="b9ex" type="button">Fill with Brennan\'s example traits (sample)</button>' : ""),
+      '<div class="info">Up to 4 short traits. Leave blank if none.</div>' + [0, 1, 2, 3].map(i => '<input class="t" id="b9t' + i + '" value="' + esc(t[i] || "") + '" placeholder="Trait ' + (i + 1) + '" style="margin-bottom:6px">').join("") + sampleBox(r, c),
       (d) => { c.traits = [0, 1, 2, 3].map(i => val(d, "b9t" + i)).filter(Boolean); c.sampleFields = $(d, "b9samp").checked; });
-    const ex = document.getElementById("b9ex"); if (ex) ex.onclick = () => EXAMPLE.traits.forEach((x, i) => document.getElementById("b9t" + i).value = x);
     return;
   }
   if (kind === "about" || kind === "fun") {
     const k = kind; const lab = k === "about" ? "About" : "Fun fact";
-    sheet(lab + " — " + r.name, '<textarea class="t" id="b9tx" rows="5" placeholder="not recorded">' + esc(c[k] || "") + '</textarea>' + sampleBox(r, c) +
-      (isLaw ? '<button class="btn alt small" id="b9ex" type="button">Fill with Brennan\'s example text (sample)</button>' : ""),
+    sheet(lab + " — " + r.name, '<textarea class="t" id="b9tx" rows="5" placeholder="not recorded">' + esc(c[k] || "") + '</textarea>' + sampleBox(r, c),
       (d) => { c[k] = val(d, "b9tx"); c.sampleFields = $(d, "b9samp").checked; });
-    const ex = document.getElementById("b9ex"); if (ex) ex.onclick = () => document.getElementById("b9tx").value = EXAMPLE[k];
+    return;
+  }
+  if (kind === "photo") {
+    sheet("Photo — " + r.name,
+      '<div class="b9prev"><img src="' + photoSrc(r) + '" alt=""></div>' +
+      '<label class="btn block" style="text-align:center;display:block">📷 Choose a new picture<input type="file" id="b9file" accept="image/*" style="display:none"></label>' +
+      '<div class="info">Pick a photo from the phone or take one. It shows on the front of the card and is saved with the rabbit.</div>' +
+      (r.photo && !r.sample ? '<button class="btn alt small" id="b9rmphoto" type="button">Remove photo (use the cartoon)</button>' : ""),
+      null,
+      '<button class="btn alt" data-nav="flip">↻ Flip card</button>');
+    const sh = document.getElementById("b9sheet");
+    const fin = (data) => { r.photo = data; save(); closeSheet(); toast("Photo saved to " + r.name + "'s card"); renderCard(); };
+    sh.querySelector("#b9file").onchange = (e) => { const f = e.target.files[0]; if (f) readPhoto(f, fin); };
+    const rm = sh.querySelector("#b9rmphoto"); if (rm) rm.onclick = () => fin(null);
     return;
   }
   if (kind === "rarity") {
@@ -250,7 +357,7 @@ document.addEventListener("click", (e) => {
   const el = e.target.closest("[data-b9]");
   if (!el || route.view !== "card" || !el.closest("main") || el.closest(".mini")) return;
   const kind = el.dataset.b9;
-  if (kind === "flipzone") return; // photo area: normal flip
+
   e.stopPropagation(); e.preventDefault();
   if (kind === "flip") { const cd = el.closest(".card"); if (cd) cd.classList.toggle("flipped"); return; }
   const r = byId(route.id); if (r) openSheet(kind, r);
@@ -262,7 +369,7 @@ function renderChart() {
   view().innerHTML = '<button class="back-link" data-go="more">‹ Back</button><h2>Color pairing chart</h2>' +
     '<div class="sub">How the color genes pass from parents to babies, plus what a 3-generation pedigree needs.</div>' +
     '<div class="row"><button class="btn alt small" data-go="colorpath">🧭 Color path</button><button class="btn alt small" data-go="breed">💞 Breeding predictor</button></div>' +
-    '<img class="b9chart" src="assets/pairing-chart.png?v=brennan1" alt="Rabbit color pairing chart and 3-generation pedigree guide">';
+    '<img class="b9chart" src="assets/pairing-chart.png?v=arba1" alt="Rabbit color pairing chart and 3-generation pedigree guide">';
 }
 window.renderChart = renderChart;
 const prevRender = render;
@@ -273,9 +380,50 @@ const prevCard = renderCard;
 renderCard = function () {
   prevCard();
   const r = byId(route.id); if (!r) return;
-  const info = view().querySelector(".info"); if (info) info.innerHTML = "Tap any box on the card to edit it — strength, DNA, color, name, traits, about, fun fact. Tap the photo or <b>↻ Flip</b> to see the back.";
+  const info = view().querySelector(".info"); if (info) info.innerHTML = "Tap any box on the card to edit it — rabbit info (age, weight, sex, ear no., ARBA standard), DNA, color, breed, name, parents, traits, about, fun fact. Tap the picture or <b>📷 Photo</b> to change the photo. <b>↻ Flip</b> shows the back.";
   const rows = view().querySelectorAll(".row"); const row = rows[rows.length - 1];
   if (row) row.insertAdjacentHTML("beforeend", '<button class="btn alt small" data-go="chart">Pairing chart</button>');
 };
-parseHash(); render();
+})();
+
+// ---------- back shows everything entered on the front (v10) ----------
+(function () {
+  const shown = (v) => (v === undefined || v === null || v === "") ? "" : String(v);
+  const arbaInfo = window.b9ArbaInfo;
+  const base = cardBack;
+  window.cardBack = cardBack = function (r) {
+    let html = base(r);
+    const c = r.card || {};
+    const sire = r.sire ? byId(r.sire) : null, dam = r.dam ? byId(r.dam) : null;
+    const sireName = r.sireName || (sire ? sire.name : ""), damName = r.damName || (dam ? dam.name : "");
+    const tag = (c.sampleFields || r.sample) ? ' <small class="b9bsamp">sample</small>' : "";
+    const nr = '<span class="b9bnr">not recorded</span>';
+    const kv = (k, v, t) => '<div class="kv"><span>' + k + '</span><span>' + (shown(v) ? esc(shown(v)) + (t || "") : nr) + '</span></div>';
+    const traits = (c.traits || []).filter(t => t && String(t).trim());
+    const panel = '<div class="panel b9entered"><div class="pt"><span>Rabbit information</span><span class="lbl">tap a box on the front to change</span></div>' +
+      '<div class="b9bk-id"><img src="' + photoSrc(r) + '" alt=""><div>' +
+        '<div class="kv"><span>Name</span><span>' + esc(r.name || "") + '</span></div>' +
+        kv("Breed", r.breed) + kv("Color", r.color, r.colorStatus === "predicted" ? " (predicted)" : "") + kv("Sex", r.sex) +
+        kv("Sire (dad)", sireName) + kv("Dam (mom)", damName) +
+      '</div></div>' +
+      kv("Age", r.birth ? ageStr(r.birth) : "") + kv("Born", r.birth ? fmtDate(r.birth) : "") + kv("Weight", r.weight ? weightStr(r.weight) : "") + kv("Ear no.", r.ear) +
+      '<div class="pt b9sub2"><span>ARBA standard</span></div>' +
+      (function () { const ab = arbaInfo(r); return ab.lines.map(l => '<div class="b9btext">' + esc(l) + '</div>').join("") +
+        '<div class="b9btext b9cmp"><b>Weight check:</b> ' + esc(ab.compare || "—") + '</div>' +
+        (ab.colorNote ? '<div class="b9btext"><b>Color:</b> ' + esc(ab.colorNote) + '</div>' : "") +
+        '<div class="b9btext"><b>Size group (small / medium / large):</b> not loaded yet.</div>' +
+        '<div class="b9src">Sources: ' + esc(ARBA_SOURCES.list) + (ab.found ? '; ' + esc(ARBA_SOURCES.fair) + (ab.d.max ? '; ' + esc(ARBA_SOURCES.poster) : "") : "") + '.</div>'; })() +
+      '<div class="pt b9sub2"><span>Special traits</span>' + (traits.length ? tag : "") + '</div>' +
+      (traits.length ? '<ul class="b9blist">' + traits.map(t => '<li>' + esc(t) + '</li>').join("") + '</ul>' : '<div style="font-size:11px">' + nr + '</div>') +
+      '<div class="pt b9sub2"><span>About</span>' + (shown(c.about) ? tag : "") + '</div><div class="b9btext">' + (shown(c.about) ? esc(c.about) : nr) + '</div>' +
+      '<div class="pt b9sub2"><span>Fun fact</span>' + (shown(c.fun) ? tag : "") + '</div><div class="b9btext">' + (shown(c.fun) ? esc(c.fun) : nr) + '</div>' +
+      '<div class="pt b9sub2"><span>Photo</span></div><div style="font-size:11px">' + (r.photo ? "Real photo added" + (r.sample ? " (sample)" : "") : "Cartoon sample art — no photo yet. Tap the picture on the front to add one.") + '</div>' +
+      '</div>';
+    html = html.replace('<span>Stats</span><span class="lbl">from records</span>', '<span>Records</span><span class="lbl">age, weight, ear no.</span>');
+    const at = html.indexOf('<div class="backscroll">');
+    if (at < 0) return html;
+    const ins = at + '<div class="backscroll">'.length;
+    return html.slice(0, ins) + panel + html.slice(ins);
+  };
+  parseHash(); render();
 })();

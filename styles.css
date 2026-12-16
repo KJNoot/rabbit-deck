@@ -298,3 +298,19 @@ table.sales th{color:var(--gold2)}
 .mini .face.front.restyle-v2 .fi span{font-size:8px}
 .mini .face.front.restyle-v2 .fi i{font-size:6px;min-width:22px}
 .mini .face.front.restyle-v2 .fi .ear{display:none}
+
+/* ===== extra features ===== */
+.sidebyside{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.sidebyside>div{border:1px solid #7a55a8;border-radius:10px;padding:6px;background:rgba(0,0,0,.25);min-width:0}
+.sbh{font-family:Georgia,serif;color:var(--gold2);font-size:13px;text-align:center;margin-bottom:4px}
+.sidebyside .o .ol{font-size:11px;flex-wrap:wrap}
+.sidebyside .note{font-size:11px}
+ul.pn{margin:4px 0 4px 16px;padding:0;font-size:12px}
+ul.pn li{margin:3px 0}
+.pill.bad{border-color:#b3203a;color:#ffb3c0;text-decoration:line-through}
+.pill.ok{border-color:#4caf50;color:#b9f6ca}
+.pill.warn{border-color:#e6b84a;color:#ffe2a0}
+.rareitem{border-top:1px solid #5a3a80;padding:6px 0 2px;margin-top:6px}
+.rare a{color:#f7dc8a}
+input.pricein{width:76px;padding:6px;font-size:14px}
+table.prices td{vertical-align:top}

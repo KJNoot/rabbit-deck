@@ -26,6 +26,9 @@ function sampleState() {
   const sales = [
     { id: "S1", sample: true, rabbit: "pearl", date: "2026-10-04", price: 150, buyer: "Sample buyer", note: "Sample price" },
   ];
+  // pedigree-odds sample: Birch's sire was fawn, so Birch (sandy) must carry e, even though Birch's own E genes are not entered
+  rabbits.push(R({ id: "birch", name: "Birch (sample)", breed: "Flemish Giant", color: "Sandy", sex: "Buck", birth: "2023-06-14", weight: 14.2, ear: "S-C3", sire: "oak", dam: "meadow", genes: G(["A","A"],["B","B"],["C","C"],["D","D"],["?","?"]), genesSource: "E not entered (sample)" }));
+  rabbits.push(R({ id: "aspen", name: "Aspen (sample)", breed: "Flemish Giant", color: "Sandy", sex: "Doe", birth: "2024-08-03", weight: 12.9, ear: "S-E3", sire: "birch", dam: "honey", genes: G(["A","A"],["B","B"],["C","C"],["D","D"],["?","?"]), genesSource: "E not entered (sample)" }));
   rabbits.find(r => r.id === "pearl").status = "sold";
   return { rabbits, litters, sales, version: 1 };
 }

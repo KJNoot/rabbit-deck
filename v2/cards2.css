@@ -180,4 +180,4 @@ body.onwelcome .toast{top:calc(14px + env(safe-area-inset-top))}
 .emptybox p{margin:0 auto 14px;max-width:320px;color:#e9dcf8;font-size:14.5px;line-height:1.4}
 .emptybox .eb-btns{display:flex;flex-direction:column;gap:8px;max-width:300px;margin:0 auto}
 .emptybox .eb-btns .btn{width:100%}
-@media (min-width:700px){.welcome .wbg{background-position:center 62%}.wtop{padding-top:26px}.wtop .wcrest{width:64px;height:64px}}
+@media (min-width:700px){.welcome .wbg{background-position:center 15%}.wtop{padding-top:26px}.wtop .wcrest{width:64px;height:64px}}

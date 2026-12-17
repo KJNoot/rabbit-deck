@@ -453,3 +453,5 @@
   if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
   setTimeout(() => { parseHash(); render(); }, 0);
 })();
+
+(function () { const tb = document.querySelector(".topbar"); if (!tb) return; const set = () => document.documentElement.style.setProperty("--tbh", Math.round(tb.getBoundingClientRect().height) + "px"); set(); if (window.ResizeObserver) new ResizeObserver(set).observe(tb); window.addEventListener("resize", set); })();

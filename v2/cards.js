@@ -41,6 +41,8 @@
   const SHOW = [["breed", "Breed"], ["color", "Color"], ["sex", "Sex"], ["age", "Age"], ["weight", "Weight"], ["id", "ID / ear no."], ["reg", "Registration"], ["parents", "Parents"], ["genes", "Color genes"], ["edition", "Edition badge"], ["owner", "Owner"], ["number", "Card number"], ["notes", "Card line"]];
   const DEFAULT_SHOW = { breed: 1, color: 1, sex: 1, age: 1, weight: 1, id: 1, reg: 1, parents: 1, genes: 0, edition: 1, owner: 1, number: 1, notes: 1 };
   const LAYERS = [["bg", "Background"], ["photo", "Photo"], ["frame", "Frame"], ["text", "Text"], ["stickers", "Stickers"], ["fx", "Effects"]];
+  const BANNERS = [["plate", "Classic plate"], ["ribbon", "Ribbon"], ["bar", "Full-width bar"], ["pill", "Rounded pill"], ["scroll", "Scroll"], ["gold", "Gold banner"], ["glass", "Glass"], ["outline", "Outlined"], ["none", "No banner (just the name)"]];
+  const BANNER_POS = [["top", "Top"], ["middle", "Middle"], ["bottom", "Bottom"]];
 
   // ---------------- styles ----------------
   const base = { template: "classic", bg: { type: "gradient", c1: "#2a0f47", c2: "#0e0619", angle: 160, texture: "none", tex: 35 },
@@ -49,7 +51,7 @@
     border: { style: "solid", width: 4, color: "#e6b84a", radius: 14, corners: "rounded", ornament: "none" }, inner: { style: "solid", width: 0, color: "#f7dc8a", inset: 3 },
     fx: { holo: "none", holoAmt: 55, foil: "none", shine: false, glow: false, glowColor: "#b57cff", glowSize: 14, shadow: true, tilt: true },
     pfx: { zoom: 100, x: 50, y: 50, rot: 0, brightness: 100, contrast: 100, saturate: 100, sepia: 0, gray: 0, hue: 0, blur: 0, shape: "rounded", look: "natural" },
-    stickers: [], layers: ["bg", "photo", "frame", "text", "stickers", "fx"], hidden: [] };
+    stickers: [], layers: ["bg", "photo", "frame", "text", "stickers", "fx"], hidden: [], banner: { style: "plate", pos: "bottom" } };
   function deep(a, b) { const o = JSON.parse(JSON.stringify(a || {})); if (!b) return o; Object.keys(b).forEach(k => { if (b[k] && typeof b[k] === "object" && !Array.isArray(b[k])) o[k] = deep(o[k], b[k]); else if (b[k] !== undefined && b[k] !== null && b[k] !== "") o[k] = JSON.parse(JSON.stringify(b[k])); }); return o; }
   const ST = (label, over, extra) => Object.assign({ label }, extra || {}, { d: deep(base, over) });
   const STYLES = {
@@ -175,40 +177,78 @@
     const st = "left:" + s.x + "%;top:" + s.y + "%;--ss:" + (s.size || 12) + ";transform:translate(-50%,-50%) rotate(" + (s.rot || 0) + "deg);" + (s.color ? "--sc:" + s.color + ";" : "") + (s.color2 ? "--sc2:" + s.color2 + ";" : "");
     return '<div class="stk stk-' + esc(s.kind || "emoji") + '" data-stk="' + i + '" style="' + esc(st) + '"><span>' + esc(s.t) + '</span></div>';
   }
-  function cardFromModel(m, opts) {
-    opts = opts || {};
-    const design = m.design || { style: "vault" };
-    const show = Object.assign({}, DEFAULT_SHOW, design.show || {});
-    const e = effective(design);
+  function shellClasses(e, m) {
+    const fxCls = ["holo-" + (e.fx.holo || "none"), e.fx.shine ? "shine" : "", e.fx.foil && e.fx.foil !== "none" ? "foil" : ""].join(" ");
+    return 'vc tpl-' + esc(e.template || "classic") + ' cn-' + esc(e.border.corners || "rounded") + ' bd-' + esc(e.border.style || "solid") + ' nfx-' + esc(e.nameFont.fx || "none") + (e.nameFont.fill && e.nameFont.fill !== "solid" ? " nfill" : "") + ' ' + fxCls;
+  }
+  function layerBits(e) {
     const order = (e.layers && e.layers.length ? e.layers : base.layers).filter(x => LAYERS.some(l => l[0] === x));
     LAYERS.forEach(l => { if (!order.includes(l[0])) order.push(l[0]); });
-    const hid = new Set(e.hidden || []);
-    const z = (k) => (order.indexOf(k) + 1) * 10;
-    const sub = [show.breed ? m.breed : "", show.color ? m.color : ""].filter(Boolean).join(" · ");
-    const row = (k, label, v) => show[k] && v ? '<div class="vc-row"><span>' + esc(label) + '</span><b>' + esc(v) + '</b></div>' : "";
-    const rows = row("sex", "Sex", m.sex) + row("age", "Age", m.age) + row("weight", "Weight", m.weight) + row("id", m.idLabel || "ID", m.id) + row("reg", "Registration", m.reg) + row("parents", "Parents", m.parents) + row("genes", "Genes", m.genes);
+    return { z: (k) => (order.indexOf(k) + 1) * 10, hid: new Set(e.hidden || []) };
+  }
+  function wrapStyleOf(e) { return (e.fx.glow ? "--wglow:drop-shadow(0 0 var(--glows) var(--glow)) drop-shadow(0 0 calc(var(--glows) * .5) var(--glow));" : "") + (e.fx.shadow ? "--wshadow:drop-shadow(0 1.2cqw 1.6cqw rgba(0,0,0,.55));" : ""); }
+  // Front: the animal's photo and design, plus the name on its banner. All details live on the back.
+  function cardFromModel(m, opts) {
+    opts = opts || {};
+    if (opts.back) return cardBackFromModel(m, opts);
+    const design = m.design || { style: "vault" };
+    const e = effective(design);
+    const { z, hid } = layerBits(e);
     const p = e.pfx;
     const img = m.photo ? '<img src="' + esc(m.photo) + '" alt="" draggable="false" style="' + esc("object-position:" + p.x + "% " + p.y + "%;transform:scale(" + ((p.zoom || 100) / 100) + ") rotate(" + (p.rot || 0) + "deg);filter:" + photoFilter(p)) + '">' : '<div class="vc-nophoto">' + esc(m.icon || "📷") + '</div>';
-    const fxCls = ["holo-" + (e.fx.holo || "none"), e.fx.shine ? "shine" : "", e.fx.foil && e.fx.foil !== "none" ? "foil" : ""].join(" ");
-    const wrapStyle = (e.fx.glow ? "--wglow:drop-shadow(0 0 var(--glows) var(--glow)) drop-shadow(0 0 calc(var(--glows) * .5) var(--glow));" : "") + (e.fx.shadow ? "--wshadow:drop-shadow(0 1.2cqw 1.6cqw rgba(0,0,0,.55));" : "");
     const clip = clipFor(e.border.corners);
-    const number = show.number && m.no ? '<span class="vc-no">No. ' + esc(String(m.no).padStart(3, "0")) + '</span>' : "";
+    const bn = e.banner || base.banner;
+    const bStyle = BANNERS.some(x => x[0] === bn.style) ? bn.style : "plate";
+    const bPos = ["top", "middle", "bottom"].includes(bn.pos) ? bn.pos : "bottom";
+    const banner = hid.has("text") ? "" : '<div class="nb nb-' + bStyle + ' np-' + bPos + '"><div class="nb-in"><span class="vc-name" data-t="' + esc(m.name) + '">' + esc(m.name) + '</span></div></div>';
     const html =
-      '<div class="vcw' + (opts.mini ? " mini" : "") + (e.fx.tilt && !opts.noTilt ? " tilt" : "") + '" style="' + esc(vars(e) + ";" + wrapStyle) + '">' +
-      '<div class="vc tpl-' + esc(e.template || "classic") + ' cn-' + esc(e.border.corners || "rounded") + ' bd-' + esc(e.border.style || "solid") + ' nfx-' + esc(e.nameFont.fx || "none") + (e.nameFont.fill && e.nameFont.fill !== "solid" ? " nfill" : "") + ' ' + fxCls + '"' + (clip ? ' style="clip-path:' + clip + '"' : "") + '>' +
+      '<div class="vcw front' + (opts.mini ? " mini" : "") + (e.fx.tilt && !opts.noTilt ? " tilt" : "") + '" style="' + esc(vars(e) + ";" + wrapStyleOf(e)) + '">' +
+      '<div class="' + shellClasses(e, m) + ' frontart"' + (clip ? ' style="clip-path:' + clip + '"' : "") + '>' +
       (hid.has("bg") ? "" : '<div class="L L-bg" style="z-index:' + z("bg") + '"><i class="tex"></i></div>') +
       (hid.has("photo") ? "" : '<div class="L L-photo" style="z-index:' + z("photo") + '"><div class="ph sh-' + esc(p.shape || "rounded") + '">' + img + (m.status === "sold" ? '<span class="vc-sold">SOLD</span>' : "") + '</div></div>') +
       (hid.has("frame") ? "" : '<div class="L L-frame" style="z-index:' + z("frame") + '"><div class="fr-out"></div><div class="fr-in"></div>' + ornHTML(e.border.ornament) + '</div>') +
-      (hid.has("text") ? "" : '<div class="L L-text" style="z-index:' + z("text") + '">' +
-        '<div class="vc-top">' + (show.edition ? '<span class="vc-ed ed-' + esc(m.editionKey || "base") + '">' + esc(m.edition) + '</span>' : '<span></span>') + '<span class="vc-sp">' + esc(m.icon || "") + " " + esc(m.speciesLabel || "") + '</span></div>' +
-        '<div class="vc-plate"><div class="vc-name" data-t="' + esc(m.name) + '">' + esc(m.name) + (show.sex && m.sym ? '<span class="vc-sym">' + m.sym + '</span>' : "") + '</div>' + (sub ? '<div class="vc-sub">' + esc(sub) + '</div>' : "") + '</div>' +
-        (opts.mini ? "" : (rows ? '<div class="vc-rows">' + rows + '</div>' : "") + (show.notes && m.notes ? '<div class="vc-line">' + esc(m.notes) + '</div>' : "")) +
-        (opts.mini ? "" : '<div class="vc-foot"><span>' + (show.owner ? esc(m.owner || "") : "") + '</span>' + number + '</div>') +
-      '</div>') +
+      (hid.has("text") ? "" : '<div class="L L-text L-name" style="z-index:' + z("text") + '">' + banner + '</div>') +
       (hid.has("stickers") ? "" : '<div class="L L-stk" style="z-index:' + z("stickers") + '">' + (e.stickers || []).map(sticker).join("") + '</div>') +
       (hid.has("fx") ? "" : '<div class="L L-fx" style="z-index:' + z("fx") + '"><i class="holo"></i><i class="sheen"></i></div>') +
       '</div></div>';
     return html;
+  }
+  // Back: all the details, in the same theme as the front (background, frame, colors, fonts, effects).
+  function cardBackFromModel(m, opts) {
+    opts = opts || {};
+    const design = m.design || { style: "vault" };
+    const show = Object.assign({}, DEFAULT_SHOW, design.show || {});
+    const e = effective(design);
+    const { z, hid } = layerBits(e);
+    const clip = clipFor(e.border.corners);
+    const sp = speciesById(m.species || "rabbit");
+    const row = (on, label, v) => on && v ? '<div class="bk-row"><span>' + esc(label) + '</span><b>' + esc(v) + '</b></div>' : "";
+    let rows = row(show.breed, "Breed", m.breed) + row(show.color, "Color", m.color) + row(show.sex, "Sex", m.sex) + row(show.age, "Born", m.born) + row(show.age, "Age", m.age) + row(show.weight, "Weight", m.weight) + row(show.id, m.idLabel || "ID", m.id);
+    (m.extras || []).forEach(x => { rows += row(true, x[0], x[1]); });
+    rows += row(show.reg, "Registration", m.reg) + row(true, "Show result", m.showResult) + row(show.parents, "Parents", m.parents) + row(show.genes, "Color genes", m.genes);
+    const anc = Array.isArray(m.ancestors) && m.ancestors.length > 2 ? '<div class="bk-anc"><span>Pedigree</span> ' + m.ancestors.slice(0, 14).map(esc).join(" · ") + '</div>' : "";
+    const bn = e.banner || base.banner;
+    const bStyle = BANNERS.some(x => x[0] === bn.style) ? bn.style : "plate";
+    const number = show.number && m.no ? '<span class="vc-no">No. ' + esc(String(m.no).padStart(3, "0")) + '</span>' : "";
+    return '<div class="vcw back' + (opts.mini ? " mini" : "") + '" style="' + esc(vars(e) + ";" + wrapStyleOf(e)) + '">' +
+      '<div class="' + shellClasses(e, m) + ' backart"' + (clip ? ' style="clip-path:' + clip + '"' : "") + '>' +
+      (hid.has("bg") ? "" : '<div class="L L-bg" style="z-index:' + z("bg") + '"><i class="tex"></i></div>') +
+      '<div class="L L-bg bk-photo" style="z-index:' + (z("bg") + 1) + '">' + (m.photo ? '<img src="' + esc(m.photo) + '" alt="">' : "") + '</div>' +
+      (hid.has("frame") ? "" : '<div class="L L-frame" style="z-index:' + z("frame") + '"><div class="fr-out"></div><div class="fr-in"></div>' + ornHTML(e.border.ornament) + '</div>') +
+      '<div class="L L-text bk" style="z-index:' + z("text") + '">' +
+        '<div class="bk-top">' + (show.edition ? '<span class="vc-ed ed-' + esc(m.editionKey || "base") + '">' + esc(m.edition) + '</span>' : '<span></span>') + '<span class="vc-sp">' + esc(m.icon || sp.icon || "") + " " + esc(m.speciesLabel || sp.one || "") + '</span></div>' +
+        '<div class="nb nb-' + bStyle + ' bk-name"><div class="nb-in"><span class="vc-name">' + esc(m.name) + (show.sex && m.sym ? '<span class="vc-sym">' + m.sym + '</span>' : "") + '</span></div></div>' +
+        '<div class="bk-panel">' + (rows || '<div class="bk-row"><span>No details recorded yet</span></div>') + anc + '</div>' +
+        (show.notes && m.notes ? '<div class="bk-line">' + esc(m.notes) + '</div>' : "") +
+        '<div class="bk-foot"><span>' + (show.owner && m.owner ? esc(m.owner) : "") + '</span>' + number + '</div>' +
+      '</div>' +
+      (hid.has("fx") ? "" : '<div class="L L-fx" style="z-index:' + z("fx") + '"><i class="holo"></i><i class="sheen"></i></div>') +
+      '</div></div>';
+  }
+  function vaultCardBack(r, opts) {
+    opts = opts || {};
+    const m = cardModel(r, opts.owner); m.design = opts.design || r.design || { style: "vault" }; m.photo = photoFor(r, m.design);
+    return cardBackFromModel(m, opts);
   }
 
   // ---------------- data for a card ----------------
@@ -248,12 +288,25 @@
     return { name: r.name || "Unnamed", sym: sexSymbol(r), species: sp.id, speciesLabel: r.breed ? "" : sp.one, icon: sp.icon, breed: r.breed || "", color: String(r.color || "").replace(/ \(.*\)/, ""), sex: sexLabel(r),
       age: r.birth && typeof ageStr === "function" ? ageStr(r.birth) : "", weight: r.weight ? (typeof weightStr === "function" ? weightStr(r.weight) : r.weight + " lb") : "",
       idLabel: id ? id.label : "", id: id ? id.v : "", reg: r.registration || "", parents: (sire || dam) ? (sire || "?") + " × " + (dam || "?") : "", genes, edition: ed.name, editionKey: ed.key,
+      extras: speciesOf(r).extra.filter(x => r.extra && r.extra[x.k] && !(id && id.v === r.extra[x.k])).map(x => [x.label, r.extra[x.k]]), born: r.birth ? (typeof V !== "undefined" && V.date ? V.date(r.birth) : r.birth) : "", showResult: r.showResult || "",
       owner: r.rabbitry || ownerName || (typeof state !== "undefined" && state.owner) || "", notes: (r.cardNote || "").slice(0, 90), photo: photoFor(r), design: r.design || { style: "vault" }, status: r.status, no: r.cardNo || cardNo(r) };
+  }
+  function royalFront(r, opts, design) {
+    opts = opts || {};
+    const m = cardModel(r); design = design || m.design || {};
+    const bn = Object.assign({ style: "gold", pos: "bottom" }, (design.adv && design.adv.banner) || {});
+    const ph = photoFor(r, design);
+    return '<div class="royalwrap frontart' + (opts.mini ? " mini" : "") + '"><div class="royalfront"><div class="rf-crown">♛</div><div class="rf-ph">' + (ph ? '<img src="' + ph + '" alt="">' : "<span>🐰</span>") + '</div>' +
+      '<div class="nb nb-' + esc(bn.style === "plate" ? "gold" : bn.style) + '"><div class="nb-in"><span class="vc-name">' + esc(m.name || "") + '</span></div></div></div></div>';
   }
   function vaultCard(r, opts) {
     opts = opts || {};
     const design = opts.design || r.design || { style: "vault" };
-    if (design.style === "royal" && speciesOf(r).id === "rabbit" && typeof cardHTML === "function") return '<div class="royalwrap' + (opts.mini ? " mini" : "") + '">' + cardHTML(r, { mini: !!opts.mini }) + '</div>';
+    if (design.style === "royal" && speciesOf(r).id === "rabbit" && typeof cardHTML === "function") {
+      if (opts.back) { const mb = cardModel(r, opts.owner); mb.design = design; mb.photo = photoFor(r, design); return cardBackFromModel(mb, opts); }
+      if (design.royalFront === false) return '<div class="royalwrap' + (opts.mini ? " mini" : "") + '">' + cardHTML(r, { mini: !!opts.mini }) + '</div>';
+      return royalFront(r, opts, design);
+    }
     const m = cardModel(r, opts.owner); m.design = design; m.photo = photoFor(r, design);
     return cardFromModel(m, opts);
   }
@@ -319,7 +372,7 @@
       '<details class="presets"' + (PRESETS.includes(draft.style) ? " open" : "") + '><summary>More styles (15 classic looks)</summary><div class="stiles">' + tiles(PRESETS) + '</div></details>' +
       ((state.styles || []).length ? '<details class="presets"><summary>My saved styles (' + state.styles.length + ')</summary><div class="stiles">' + state.styles.map((s, i) => '<button class="stile" data-applystyle="' + i + '"><div class="sw-mini">' + cardFromModel({ name: "Aa", design: Object.assign({}, s.design, { show: { edition: 0, owner: 0, number: 0, notes: 0 } }) }, { mini: true, noTilt: true }) + '</div><span>' + esc(s.name) + '</span></button>').join("") + '</div></details>' : "") + '</div>' +
       '<div class="bstep"><h3>2. Photo</h3><div class="ptiles">' + photoTiles + '</div></div>' +
-      '<div class="bstep"><h3>3. What to show</h3><div class="chips">' + showChips + '</div><label class="f">Card line (optional, shows on the card)</label><input class="t" id="bLine" maxlength="90" value="' + esc(r.cardNote || "") + '" placeholder="e.g. Calm, big-boned, loves carrots"></div>' +
+      '<div class="bstep"><h3>3. What to show on the back</h3><div class="chips">' + showChips + '</div><label class="f">Card line (optional, shows on the card)</label><input class="t" id="bLine" maxlength="90" value="' + esc(r.cardNote || "") + '" placeholder="e.g. Calm, big-boned, loves carrots"></div>' +
       (draft.style === "royal" ? '<div class="info">Royal is Brennon’s ornate White Law card. Its boxes are edited by tapping them on the card. The Design studio works on all the other styles.</div>' :
         '<button class="btn studio-btn block" id="bStudio">' + (studio ? "▾ Close the Design studio" : "✦ Open the Design studio — frames, holo & foil, text effects, stickers, layers") + '</button>' + (studio ? studioHTML(e, r) : "")) +
       '<div class="row sticky-actions"><button class="btn" id="bSave">💾 Save card</button><button class="btn alt" id="bReset">↺ Start over</button><button class="btn alt" data-go="animal" data-id="' + r.id + '">Cancel</button></div>';
@@ -343,11 +396,15 @@
         '<p class="info">Touch or move over the card to see the 3D tilt and holo move.</p>';
     } else if (tab === "text") {
       const k = textTarget, f = e[k] || {};
+      const bn = e.banner || base.banner;
+      const bannerUI = '<h4>Name banner</h4><div class="bnstyles">' + BANNERS.map(([bk, bl]) => '<button class="bnopt' + ((bn.style || "plate") === bk ? " on" : "") + '" data-set="banner.style" data-val="' + bk + '"><span class="bnbnb nb-' + bk + '"><span class="nb-in"><i>' + esc((r.name || "Name").slice(0, 12)) + '</i></span></span><small>' + esc(bl) + '</small></button>').join("") + '</div>' +
+        '<h4>Name position</h4><div class="seg big">' + BANNER_POS.map(([pk, pl]) => '<button class="segb' + ((bn.pos || "bottom") === pk ? " on" : "") + '" data-set="banner.pos" data-val="' + pk + '">' + ({ top: "⬆ ", middle: "⬍ ", bottom: "⬇ " })[pk] + pl + '</button>').join("") + '</div>';
       b = '<div class="seg"><button class="segb' + (k === "nameFont" ? " on" : "") + '" data-tt="nameFont">Name</button><button class="segb' + (k === "font" ? " on" : "") + '" data-tt="font">All other text</button></div>' +
         '<div class="toolbar"><select class="t fontsel" data-adv="' + k + '.family">' + FONTS.map(x => '<option value="' + esc(x[0]) + '"' + (x[0] === (f.family || "Georgia") ? " selected" : "") + ' style="font-family:' + esc(x[1]) + '">' + esc(x[0]) + '</option>').join("") + '</select></div>' +
         '<div class="toolbar wrap">' + tog(k + ".bold", "<b>B</b>", e) + tog(k + ".italic", "<i>I</i>", e) + tog(k + ".underline", "<u>U</u>", e) + tog(k + ".caps", "AA", e) + '<span class="tbsep"></span>' +
         ["left", "center", "right"].map(a => '<button class="tb' + ((f.align || "left") === a ? " on" : "") + '" data-set="' + k + '.align" data-val="' + a + '">' + ({ left: "⟸", center: "☰", right: "⟹" })[a] + '</button>').join("") + '</div>' +
         range(k + ".size", "Size", 60, 170, 5, e, "%") + range(k + ".spacing", "Letter spacing", 0, 10, 1, e) +
+        (k === "nameFont" ? bannerUI : "") +
         (k === "nameFont" ? '<h4>Letter fill</h4>' + segs("nameFont.fill", NAME_FILLS, e, true) + color("colors.name", "Name color", e) + '<h4>Text effect</h4>' + segs("nameFont.fx", TEXT_FX, e, true) + '<h4>Outline</h4>' + range("nameFont.stroke", "Outline thickness", 0, 8, 1, e) + color("nameFont.strokeColor", "Outline color", e)
           : '<h4>Colors</h4><div class="cgrid">' + color("colors.text", "Text", e) + color("colors.panelText", "Panel text", e) + color("colors.badge", "Badge", e) + color("colors.accent", "Accent", e) + '</div>');
     } else if (tab === "bg") {
@@ -444,12 +501,12 @@
     const ss = document.getElementById("bStyleSave"); if (ss) ss.onclick = () => { const n = document.getElementById("bStyleName").value.trim() || ("My style " + ((state.styles || []).length + 1)); state.styles = state.styles || []; state.styles.push({ name: n.slice(0, 40), design: { style: draft.style, adv: JSON.parse(JSON.stringify(draft.adv || {})) } }); save(); toast("Style saved"); renderBuilder(); };
     v.querySelectorAll("[data-applystyle]").forEach(b => b.onclick = () => { snap(); const s = state.styles[+b.dataset.applystyle]; draft.style = s.design.style; draft.adv = JSON.parse(JSON.stringify(s.design.adv || {})); renderBuilder(); });
     v.querySelectorAll("[data-delstyle]").forEach(b => b.onclick = () => { if (!confirm("Delete this saved style?")) return; state.styles.splice(+b.dataset.delstyle, 1); save(); renderBuilder(); });
-    const rt = document.getElementById("bResetTab"); if (rt) rt.onclick = () => { snap(); const map = { templates: ["template"], frame: ["border", "inner"], fx: ["fx"], text: ["font", "nameFont", "colors"], bg: ["bg"], photo: ["pfx"], stickers: ["stickers"], layers: ["layers", "hidden"], saved: [] }; (map[tab] || []).forEach(k => delete draft.adv[k]); renderBuilder(); };
+    const rt = document.getElementById("bResetTab"); if (rt) rt.onclick = () => { snap(); const map = { templates: ["template"], frame: ["border", "inner"], fx: ["fx"], text: ["font", "nameFont", "colors", "banner"], bg: ["bg"], photo: ["pfx"], stickers: ["stickers"], layers: ["layers", "hidden"], saved: [] }; (map[tab] || []).forEach(k => delete draft.adv[k]); renderBuilder(); };
     const ud = document.getElementById("bUndo"); if (ud) ud.onclick = () => { if (!hist.length) return; draft = JSON.parse(hist.pop()); renderBuilder(); };
     document.getElementById("bReset").onclick = () => { if (!confirm("Start this card over from the Vault style?")) return; snap(); startDraft(Object.assign({}, r, { design: null })); renderBuilder(); };
     document.getElementById("bSave").onclick = () => { r.design = JSON.parse(JSON.stringify(draft)); save(); draft = null; draftFor = null; hist.length = 0; toast("Card saved"); go("animal", r.id, "card"); };
     bindPreviewDrag(r);
   }
 
-  Object.assign(window, { CARD_STYLES: STYLES, CARD_FONTS: FONTS, vaultCard, cardFromModel, cardSnapshot, cardModel, renderBuilder, pedName, pedCount, edition, PED_PATHS, PED_LABELS, effectiveDesign: effective, DEFAULT_SHOW });
+  Object.assign(window, { vaultCardBack, cardBackFromModel, CARD_BANNERS: BANNERS, CARD_STYLES: STYLES, CARD_FONTS: FONTS, vaultCard, cardFromModel, cardSnapshot, cardModel, renderBuilder, pedName, pedCount, edition, PED_PATHS, PED_LABELS, effectiveDesign: effective, DEFAULT_SHOW });
 })();

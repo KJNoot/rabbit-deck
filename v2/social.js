@@ -66,7 +66,7 @@
   }
   function bindPosts(root, reload) {
     root.querySelectorAll("[data-like]").forEach(b => b.onclick = async () => { try { await RDB.toggleLike(b.dataset.like); reload(); } catch (e) { err(e); } });
-    root.querySelectorAll("[data-popen]").forEach(b => b.onclick = () => go("post", b.dataset.popen));
+    root.querySelectorAll("[data-popen]").forEach(b => b.onclick = () => { const pe = b.closest("[data-post]"); const isCard = b.classList.contains("pcard") || b.classList.contains("pc"); if (isCard && pe) V.openPostCard(pe.dataset.post, reload); else go("post", b.dataset.popen); });
     root.querySelectorAll("[data-member]").forEach(b => b.onclick = () => go("member", b.dataset.member));
     root.querySelectorAll("[data-dm]").forEach(b => b.onclick = () => openDM(b.dataset.dm));
     root.querySelectorAll("[data-pmenu]").forEach(b => b.onclick = async () => {
@@ -108,18 +108,25 @@
       bindPosts(feed, () => loadWall(feed));
     } catch (e) { feed.innerHTML = '<div class="notice red">' + V.esc(e.message) + '</div>'; }
   }
+  // Contest & show-off gallery: small thumbnails of the cards members designed. Tap one to open it full screen.
+  function galHTML(p, rank) {
+    return '<div class="gal" data-fsopen="' + V.esc(p.id) + '">' + (rank ? '<span class="grank">' + ["🥇 1st", "🥈 2nd", "🥉 3rd"][rank - 1] + '</span>' : "") + '<span class="gvotes">⭐ ' + (p.likes || []).length + '</span>' + cardFromModel(p.card, { mini: true, noTilt: true }) +
+      '<div class="gcap">' + V.esc(p.card.name || "") + '<small>' + V.esc(p.name) + (me() && p.uid === me().uid ? " (you)" : "") + '</small></div></div>';
+  }
+  function bindGallery(root, reload) {
+    root.querySelectorAll("[data-fsopen]").forEach(b => b.onclick = () => V.openPostCard(b.dataset.fsopen, reload));
+  }
   async function loadContest(feed) {
     try {
       const lim = { week: 7, month: 30, all: 1e6 }[period] * 86400000;
       const ps = (await RDB.listPosts()).filter(p => p.card && !blocked(p.uid) && Date.now() - p.created < lim).sort((a, b) => (b.likes || []).length - (a.likes || []).length || a.created - b.created);
-      const top = ps.slice(0, 3);
-      const pod = (p, i) => p ? '<div class="pc" data-popen="' + V.esc(p.id) + '"><span class="rank">' + ["🥇 1st", "🥈 2nd", "🥉 3rd"][i] + '</span>' + cardFromModel(p.card, { mini: true, noTilt: true }) + '<div class="votes">⭐ ' + (p.likes || []).length + '</div><small>' + V.esc(p.name) + '</small></div>' : '<div></div>';
       feed.innerHTML = '<div class="seg">' + [["week", "This week"], ["month", "This month"], ["all", "All time"]].map(x => '<button class="segb ' + (period === x[0] ? "on" : "") + '" data-per="' + x[0] + '">' + x[1] + '</button>').join("") + '</div>' +
-        '<div class="info">Post a card to enter. One vote per member per card, and you can\'t vote for your own. Most votes wins.</div>' +
-        (ps.length ? '<div class="podium">' + pod(top[1], 1) + pod(top[0], 0) + pod(top[2], 2) + '</div>' + ps.map(p => postHTML(p)).join("") : '<div class="empty"><b>🏆</b>No cards entered yet. Design a card in Card Studio and post it!</div>') +
-        '<button class="btn block studio-btn" data-go="studio">🎨 Design a card to enter</button>';
+        '<div class="info">Tap any card to see it full screen, flip it over to read the details, vote, or message its owner. One vote per member per card, and you can\'t vote for your own. Most votes wins.</div>' +
+        (ps.length ? '<div class="galgrid">' + ps.map((p, i) => galHTML(p, i < 3 && (p.likes || []).length ? i + 1 : 0)).join("") + '</div>' : '<div class="empty"><b>🏆</b>No cards entered yet. Design a card in Card Studio and post it!</div>') +
+        '<button class="btn block studio-btn" data-go="studio">🎨 Design a card to enter</button>' +
+        '<button class="btn alt block" data-go="newpost">＋ Post a card</button>';
       feed.querySelectorAll("[data-per]").forEach(b => b.onclick = () => { period = b.dataset.per; loadContest(feed); });
-      bindPosts(feed, () => loadContest(feed));
+      bindGallery(feed, () => loadContest(feed));
     } catch (e) { feed.innerHTML = '<div class="notice red">' + V.esc(e.message) + '</div>'; }
   }
   async function loadMembers(feed) {

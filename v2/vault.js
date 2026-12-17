@@ -85,11 +85,11 @@
 
   // ---------- routing ----------
   const baseParse = parseHash;
-  parseHash = function () { baseParse(); if (!location.hash.replace(/^#\/?/, "")) route = { view: localStorage.getItem(LS.entered) ? "home" : "welcome", id: null, extra: null }; };
+  parseHash = function () { baseParse(); if (!location.hash.replace(/^#\/?/, "")) route = { view: "welcome", id: null, extra: null }; }; /* opening the plain link always shows the front page */
   const prevRender = render;
   render = function () {
     const o = document.getElementById("b9sheet"); if (o) o.remove();
-    V.closeModal(); if (V.unsub) { try { V.unsub(); } catch (e) {} V.unsub = null; }
+    if (V.closeCard) V.closeCard(); V.closeModal(); if (V.unsub) { try { V.unsub(); } catch (e) {} V.unsub = null; }
     const v = route.view;
     document.body.classList.remove("oncover");
     document.body.classList.toggle("onwelcome", v === "welcome");
@@ -295,12 +295,50 @@
     document.getElementById("ovSell").onclick = () => go("newlisting", r.id);
   }
   function tCard(r, box) {
-    box.innerHTML = '<div class="bigcard">' + vaultCard(r) + '</div><div class="bhint">Move your finger over the card to tilt it.</div>' +
+    box.innerHTML = '<div class="bigcard">' + V.flipCard(vaultCard(r), vaultCardBack(r)) + '</div><button class="btn alt block flipbtn" id="cFlip">🔄 Flip card — see the back</button><div class="bhint">The front shows the photo and name. All the details are on the back. Tap the card to open it full screen.</div>' +
       '<button class="btn block studio-btn" data-go="build" data-id="' + esc(r.id) + '">🎨 Open Card Studio</button>' +
       '<div class="row"><button class="btn alt" style="flex:1" id="cPost">🏆 Post to wall / contest</button><button class="btn alt" style="flex:1" data-go="card" data-id="' + esc(r.id) + '">🔄 Classic flip card & tools</button></div>' +
       '<div class="info">The card only shows what you recorded. Edition: ' + esc(edition(r).why || edition(r).name) + '</div>';
     document.getElementById("cPost").onclick = () => window.postCardToWall ? window.postCardToWall(r) : go("social");
+    const fc = box.querySelector(".flipc"), fb = document.getElementById("cFlip");
+    fb.onclick = () => { fc.classList.toggle("turned"); fb.textContent = fc.classList.contains("turned") ? "🔄 Flip card — see the front" : "🔄 Flip card — see the back"; };
+    fc.onclick = () => V.openCard({ front: vaultCard(r, { noTilt: true }), back: vaultCardBack(r), title: r.name, mine: true, actions: [{ label: "🎨 Design card", fn: () => go("build", r.id) }] });
   }
+
+  // flip card markup: front + back, turned by adding .turned
+  V.flipCard = (front, back) => '<div class="flipc"><div class="flipin"><div class="ff">' + front + '</div><div class="fb">' + back + '</div></div></div>';
+  // Full-screen card view with a Flip button. opts: front, back, title, by, text, mine, ownerUid, post, actions[]
+  V.openCard = function (o) {
+    V.closeCard();
+    const el = document.createElement("div"); el.className = "fsv"; el.id = "fsv";
+    const isMine = o.mine || (V.member && o.ownerUid && o.ownerUid === V.member.uid);
+    const blockedOwner = !!(V.member && o.ownerUid && (V.member.blocks || []).includes(o.ownerUid));
+    el.innerHTML = '<button class="fsx" aria-label="Close">✕</button><div class="fscard">' + V.flipCard(o.front, o.back || o.front) + '</div>' +
+      '<div class="fsinfo">' + (o.by ? '<div class="fsby">Card by <b>' + esc(o.by) + '</b>' + (o.votes != null ? " · ⭐ " + o.votes + " vote" + (o.votes === 1 ? "" : "s") : "") + '</div>' : "") + (o.text ? '<div class="fstext">' + esc(o.text) + '</div>' : "") +
+      '<div class="fsbar"><button class="btn flipbtn" id="fsFlip">🔄 Flip</button>' +
+      (o.ownerUid && !isMine && V.member ? '<button class="btn" id="fsMsg"' + (blockedOwner ? " disabled" : "") + '>✉️ Message owner</button>' : "") +
+      (o.post ? '<button class="btn alt" id="fsVote"' + (isMine ? " disabled" : "") + '>⭐ ' + (o.voted ? "Voted" : "Vote") + '</button><button class="btn alt" id="fsTalk">💬 Comments</button>' : "") +
+      (o.actions || []).map((a, i) => '<button class="btn alt" data-fsa="' + i + '">' + esc(a.label) + '</button>').join("") + '</div>' +
+      '<div class="fshint">' + (o.back ? "Tap Flip to turn the card over and see the details on the back." : "") + '</div></div>';
+    document.body.appendChild(el); document.body.style.overflow = "hidden";
+    const fc = el.querySelector(".flipc");
+    el.querySelector("#fsFlip").onclick = () => fc.classList.toggle("turned");
+    fc.onclick = () => fc.classList.toggle("turned");
+    el.querySelector(".fsx").onclick = () => V.closeCard();
+    el.onclick = (e) => { if (e.target === el) V.closeCard(); };
+    const msg = el.querySelector("#fsMsg"); if (msg) msg.onclick = async () => { try { const id = await RDB.openChat(o.ownerUid, "Card: " + (o.title || "")); V.closeCard(); go("chat", id); } catch (e) { toast(e.message); } };
+    const vote = el.querySelector("#fsVote"); if (vote) vote.onclick = async () => { try { await RDB.toggleLike(o.post.id); const p = await RDB.getPost(o.post.id); const me = V.member.uid; o.voted = (p.likes || []).includes(me); o.votes = (p.likes || []).length; vote.textContent = "⭐ " + (o.voted ? "Voted" : "Vote"); const by = el.querySelector(".fsby"); if (by) by.innerHTML = 'Card by <b>' + esc(o.by) + '</b> · ⭐ ' + o.votes + " vote" + (o.votes === 1 ? "" : "s"); if (o.onChange) o.onChange(); } catch (e) { toast(e.message); } };
+    const talk = el.querySelector("#fsTalk"); if (talk) talk.onclick = () => { V.closeCard(); go("post", o.post.id); };
+    el.querySelectorAll("[data-fsa]").forEach(b => b.onclick = () => { V.closeCard(); o.actions[+b.dataset.fsa].fn(); });
+    V.fsKey = (e) => { if (e.key === "Escape") V.closeCard(); }; document.addEventListener("keydown", V.fsKey);
+  };
+  V.closeCard = function () { const el = document.getElementById("fsv"); if (el) el.remove(); document.body.style.overflow = ""; if (V.fsKey) { document.removeEventListener("keydown", V.fsKey); V.fsKey = null; } };
+  // open a posted card (from the contest or wall) full screen
+  V.openPostCard = async function (postId, onChange) {
+    try { const p = await RDB.getPost(postId); if (!p || !p.card) { go("post", postId); return; } const me = V.member && V.member.uid;
+      V.openCard({ front: cardFromModel(p.card, { noTilt: true }), back: cardFromModel(p.card, { back: true }), title: p.card.name, by: p.name, text: p.text, ownerUid: p.uid, post: p, votes: (p.likes || []).length, voted: me && (p.likes || []).includes(me), onChange });
+    } catch (e) { toast(e.message); }
+  };
   function tPedigree(r, box) {
     r.pedNames = r.pedNames || {};
     const gens = [["Parents", ["F", "M"]], ["Grandparents", ["FF", "FM", "MF", "MM"]], ["Great-grandparents", ["FFF", "FFM", "FMF", "FMM", "MFF", "MFM", "MMF", "MMM"]]];

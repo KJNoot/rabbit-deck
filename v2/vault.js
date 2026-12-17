@@ -15,6 +15,8 @@
   V.initial = (n) => esc(String(n || "?").trim().charAt(0).toUpperCase() || "?");
   V.av = (n) => '<span class="av">' + V.initial(n) + '</span>';
   V.money = (p) => (p === "" || p == null || isNaN(+p)) ? "Ask" : "$" + (+p).toLocaleString(undefined, { maximumFractionDigits: 2 });
+  V.isSold = r => String((r && r.status) || "").trim().toLowerCase() === "sold";
+  V.emptyBox = (icon, title, text, btns) => '<div class="emptybox"><div class="eb-ic">' + icon + '</div><h3>' + esc(title) + '</h3><p>' + esc(text) + '</p>' + (btns ? '<div class="eb-btns">' + btns + '</div>' : '') + '</div>';
   V.back = (to, label, id) => '<button class="back-link" data-go="' + esc(to) + '"' + (id ? ' data-id="' + esc(id) + '"' : "") + '>‹ ' + esc(label) + '</button>';
   V.kris = (html) => '<div class="kris"><span class="kav">K</span><div><b style="color:var(--gold2)">Kris</b><div>' + html + '</div></div></div>';
   V.crest = function (cls) { return '<svg class="' + (cls || "") + '" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="cg' + (cls || "x") + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset=".5" stop-color="#e6b84a"/><stop offset="1" stop-color="#8a5a14"/></linearGradient></defs>' +
@@ -114,7 +116,10 @@
   // ---------- welcome ----------
   function renderWelcome() {
     const m = CFG.motto || ["Your Animals.", "Your Legacy."];
-    view().innerHTML = '<div class="welcome"><div class="wbg"></div><div class="wframe"></div><div class="wcontent">' + V.crest("wcrest") +
+    view().innerHTML = '<div class="welcome"><div class="wbg"></div><div class="wframe"></div><div class="wtop">' + V.crest("wcrest") +
+      '<div class="wtitle">' + esc(APP) + '</div></div><div class="wspace"></div><div class="wbottom"><div class="wmotto">' + esc(m.join(" ")) + '</div>' +
+      '<button class="wbtn main" id="wEnter">Enter the Vault <span style="margin-left:auto">›</span></button>' +
+      '<button class="wbtn sec" id="wJoin">👤 Create Account</button></div></div>';
       '<div class="wtitle">' + esc(APP) + '</div><div class="wtag">' + esc(CFG.tagline || "") + '</div>' +
       '<div class="wmotto">' + m.map(esc).join("<br>") + '</div><div class="wswash"></div>' +
       '<button class="wbtn main" id="wEnter">Enter the Vault <span style="margin-left:auto">›</span></button>' +
@@ -129,7 +134,7 @@
   function spCounts() { const c = {}; state.rabbits.forEach(r => { const s = speciesOf(r).id; c[s] = (c[s] || 0) + 1; }); return c; }
   function renderHome() {
     localStorage.setItem(LS.entered, "1");
-    const c = spCounts(), n = state.rabbits.length, active = state.rabbits.filter(r => r.status !== "sold").length;
+    const c = spCounts(), n = state.rabbits.length, active = state.rabbits.filter(r => !V.isSold(r)).length;
     const oc = !localStorage.getItem(LS.migr) ? oldCount() : 0;
     const tiles = [
       ["deck", "🃏", "My Animals"], ["add", "➕", "Add an Animal"], ["studio", "🎨", "Card Studio", "star"],
@@ -162,7 +167,7 @@
     let list = state.rabbits.slice();
     if (deckSp !== "all") list = list.filter(r => speciesOf(r).id === deckSp);
     if (deckSex !== "all") list = list.filter(r => r.sex === deckSex);
-    if (deckStatus === "active") list = list.filter(r => r.status !== "sold"); else if (deckStatus === "sold") list = list.filter(r => r.status === "sold"); else if (deckStatus === "confirm") list = list.filter(r => r.colorStatus === "predicted");
+    if (deckStatus === "active") list = list.filter(r => !V.isSold(r)); else if (deckStatus === "sold") list = list.filter(r => r.status === "sold"); else if (deckStatus === "confirm") list = list.filter(r => r.colorStatus === "predicted");
     if (deckQ) { const q = deckQ.toLowerCase(); list = list.filter(r => [r.name, r.breed, r.color, r.ear, r.registration].some(x => String(x || "").toLowerCase().includes(q))); }
     if (deckSort === "new") list.reverse(); else if (deckSort === "name") list.sort((a, b) => String(a.name).localeCompare(b.name)); else if (deckSort === "age") list.sort((a, b) => String(a.birth || "9").localeCompare(String(b.birth || "9")));
     const c = spCounts();
@@ -173,7 +178,7 @@
       '<select class="t" id="aStatus" style="flex:1"><option value="active">Active</option><option value="sold">Sold</option><option value="all">All</option><option value="confirm">Color to confirm</option></select>' +
       '<select class="t" id="aSort" style="flex:1"><option value="new">Newest</option><option value="name">Name</option><option value="age">Oldest first</option></select></div>' +
       (list.length ? '<div class="agrid">' + list.map(r => '<div class="acell" data-aopen="' + esc(r.id) + '">' + vaultCard(r, { mini: true, noTilt: true }) + '<div class="acap"><span>' + speciesOf(r).icon + " " + esc(sexLabel(r)) + '</span><span>' + (r.status === "sold" ? '<span class="pill red">Sold</span>' : r.colorStatus === "predicted" ? '<span class="pill gold">Confirm color</span>' : "") + '</span></div></div>').join("") + '</div>'
-        : '<div class="empty"><b>🐾</b>' + (state.rabbits.length ? "No animals match these filters." : "No animals yet. Tap ＋ Add to make your first card.") + '</div>');
+        : (state.rabbits.length ? '<div class="empty"><b>🐾</b>No animals match these filters.</div>' : V.emptyBox("🐾", "Add your first animal", "Put in a name and a photo, and it gets its own card.", '<button class="btn" data-go="add">＋ Add your first animal</button>')));
     document.getElementById("aStatus").value = deckStatus; document.getElementById("aSort").value = deckSort;
     const q = document.getElementById("aQ"); q.oninput = () => { deckQ = q.value; const pos = q.selectionStart; renderAnimals(); const n = document.getElementById("aQ"); n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) {} };
     view().querySelectorAll("[data-asp]").forEach(b => b.onclick = () => { deckSp = b.dataset.asp; homeSp = deckSp; renderAnimals(); });
@@ -415,7 +420,7 @@
     const list = state.rabbits.slice().reverse();
     view().innerHTML = '<h2>🎨 Card Studio</h2><div class="sub">Pick an animal and make its card as fancy as you like — templates, foil, holo, fonts, stickers and more.</div>' +
       '<div class="row"><button class="btn alt" style="flex:1" data-go="social" data-id="contest">🏆 Card Contest</button><button class="btn alt" style="flex:1" data-go="add">＋ Add an animal</button></div>' +
-      (list.length ? '<div class="agrid" style="margin-top:12px">' + list.map(r => '<div class="acell" data-sgo="' + esc(r.id) + '">' + vaultCard(r, { mini: true, noTilt: true }) + '<div class="acap"><span>' + esc(r.name) + '</span><span>Design ›</span></div></div>').join("") + '</div>' : '<div class="empty"><b>🃏</b>Add an animal first — then you can design its card here.</div>');
+      (list.length ? '<div class="agrid" style="margin-top:12px">' + list.map(r => '<div class="acell" data-sgo="' + esc(r.id) + '">' + vaultCard(r, { mini: true, noTilt: true }) + '<div class="acap"><span>' + esc(r.name) + '</span><span>Design ›</span></div></div>').join("") + '</div>' : V.emptyBox("🎨", "Build your first card", "Add an animal first, then design its card here in Card Studio.", '<button class="btn" data-go="add">＋ Add your first animal</button>'));
     view().querySelectorAll("[data-sgo]").forEach(b => b.onclick = () => go("build", b.dataset.sgo));
   }
 

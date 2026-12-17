@@ -104,7 +104,7 @@
   async function loadWall(feed) {
     try {
       const ps = (await RDB.listPosts()).filter(p => !blocked(p.uid));
-      feed.innerHTML = '<button class="btn block" data-go="newpost">＋ New post — show off a card or photo</button>' + (ps.length ? ps.map(p => postHTML(p)).join("") : '<div class="empty"><b>🖼️</b>No posts yet. Be the first to show off a card!</div>');
+      feed.innerHTML = '<button class="btn block" data-go="newpost">＋ New post — show off a card or photo</button>' + (ps.length ? ps.map(p => postHTML(p)).join("") : V.emptyBox("🖼️", "Show off your first card", state.rabbits.length ? "Design a card in Card Studio, then post it here for other members to see." : "Add your first animal, build its card, then post it here for other members to see.", state.rabbits.length ? '<button class="btn" data-go="studio">🎨 Build your first card</button>' : '<button class="btn" data-go="add">＋ Add your first animal</button>'));
       bindPosts(feed, () => loadWall(feed));
     } catch (e) { feed.innerHTML = '<div class="notice red">' + V.esc(e.message) + '</div>'; }
   }
@@ -122,7 +122,7 @@
       const ps = (await RDB.listPosts()).filter(p => p.card && !blocked(p.uid) && Date.now() - p.created < lim).sort((a, b) => (b.likes || []).length - (a.likes || []).length || a.created - b.created);
       feed.innerHTML = '<div class="seg">' + [["week", "This week"], ["month", "This month"], ["all", "All time"]].map(x => '<button class="segb ' + (period === x[0] ? "on" : "") + '" data-per="' + x[0] + '">' + x[1] + '</button>').join("") + '</div>' +
         '<div class="info">Tap any card to see it full screen, flip it over to read the details, vote, or message its owner. One vote per member per card, and you can\'t vote for your own. Most votes wins.</div>' +
-        (ps.length ? '<div class="galgrid">' + ps.map((p, i) => galHTML(p, i < 3 && (p.likes || []).length ? i + 1 : 0)).join("") + '</div>' : '<div class="empty"><b>🏆</b>No cards entered yet. Design a card in Card Studio and post it!</div>') +
+        (ps.length ? '<div class="galgrid">' + ps.map((p, i) => galHTML(p, i < 3 && (p.likes || []).length ? i + 1 : 0)).join("") + '</div>' : V.emptyBox("🏆", "No cards entered yet", state.rabbits.length ? "Be the first to enter! Design a card in Card Studio and post it to the contest." : "Add your first animal, build its card, and enter it here.", state.rabbits.length ? '<button class="btn" data-go="studio">🎨 Build your first card</button>' : '<button class="btn" data-go="add">＋ Add your first animal</button>')) +
         '<button class="btn block studio-btn" data-go="studio">🎨 Design a card to enter</button>' +
         '<button class="btn alt block" data-go="newpost">＋ Post a card</button>';
       feed.querySelectorAll("[data-per]").forEach(b => b.onclick = () => { period = b.dataset.per; loadContest(feed); });

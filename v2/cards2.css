@@ -139,3 +139,43 @@ body.fxoff .flipc .flipin{transition:none}
 .vc .L-name{z-index:70!important}
 /* light banners: silver / light gradient letters get a dark edge */
 .vc.nfill .nb-ribbon .vc-name,.vc.nfill .nb-gold .vc-name,.vc.nfill .nb-scroll .vc-name{-webkit-text-stroke:.12cqw rgba(40,20,0,.55)}
+
+/* ===== fixes Dec 16 late: gold titles, header fit, tile grid, welcome redesign, toast, empty states ===== */
+.vbrand b,.wtitle,.pname{background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;color:#ffd75e!important;-webkit-text-fill-color:#ffd75e!important;paint-order:stroke fill}
+.vbrand b{-webkit-text-stroke:1px #2a1400;text-shadow:0 2px 0 #1a0a00,0 0 10px rgba(255,200,80,.35)}
+.wtitle{-webkit-text-stroke:1.5px #2a1400;text-shadow:0 3px 0 #1a0a00,0 0 14px rgba(0,0,0,.7)}
+.pname{-webkit-text-stroke:1px #2a1400;text-shadow:0 2px 0 #1a0a00,0 0 10px rgba(255,200,80,.3);font-style:italic}
+.psym{-webkit-text-fill-color:#c79bff}
+.topbar{gap:6px}
+.vbrand{min-width:0;overflow:hidden}
+.vbrand>span{min-width:0;flex:1 1 auto;overflow:hidden}
+.vbrand b{font-size:clamp(15px,4.8vw,20px);max-width:100%}
+.vbrand small{white-space:normal;letter-spacing:.12em;font-size:8.5px;line-height:1.25;overflow-wrap:anywhere}
+.topbar .tbtn{flex:0 0 40px}
+.igrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.itile{min-width:0;max-width:100%;overflow-wrap:anywhere;hyphens:manual}
+@media (max-width:359px){.igrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:700px){.igrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.cats{max-width:100%;min-width:0;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+main{max-width:100%;overflow-x:clip}
+html,body{overflow-x:clip}
+/* welcome: airy */
+.welcome{justify-content:flex-start}
+.welcome .wbg{background-position:center 38%}
+.welcome .wbg::after{background:linear-gradient(180deg,rgba(13,5,24,.78) 0%,rgba(13,5,24,.35) 18%,rgba(13,5,24,0) 34%,rgba(13,5,24,0) 60%,rgba(13,5,24,.6) 80%,rgba(13,5,24,.95) 100%)}
+.wtop{position:relative;z-index:2;text-align:center;padding:calc(34px + env(safe-area-inset-top)) 26px 0}
+.wtop .wcrest{width:70px;height:70px;margin:0 auto 6px}
+.wtop .wtitle{font-size:32px;margin:0}
+.wspace{flex:1 1 auto;min-height:40px}
+.wbottom{position:relative;z-index:2;text-align:center;padding:0 26px calc(30px + env(safe-area-inset-bottom))}
+.wbottom .wmotto{font-size:21px;margin:0 0 16px}
+/* toast off the card: under the top bar */
+.toast{bottom:auto;top:calc(76px + env(safe-area-inset-top));z-index:90;max-width:90vw;box-shadow:0 4px 14px rgba(0,0,0,.5)}
+body.onwelcome .toast{top:calc(14px + env(safe-area-inset-top))}
+/* styled empty states */
+.emptybox{border:1px solid #b8862b;border-radius:18px;padding:26px 18px 22px;margin:14px 0;text-align:center;background:linear-gradient(180deg,rgba(43,18,74,.92),rgba(20,8,36,.94)),#120621;box-shadow:inset 0 0 0 3px rgba(20,8,36,.9),inset 0 0 0 4px rgba(230,184,74,.45),0 6px 18px rgba(0,0,0,.4)}
+.emptybox .eb-ic{font-size:44px;line-height:1;filter:drop-shadow(0 3px 6px rgba(0,0,0,.5))}
+.emptybox h3{margin:10px 0 6px;font:italic 700 24px Georgia,serif;color:#ffd75e;text-shadow:0 2px 0 #1a0a00}
+.emptybox p{margin:0 auto 14px;max-width:320px;color:#e9dcf8;font-size:14.5px;line-height:1.4}
+.emptybox .eb-btns{display:flex;flex-direction:column;gap:8px;max-width:300px;margin:0 auto}
+.emptybox .eb-btns .btn{width:100%}
